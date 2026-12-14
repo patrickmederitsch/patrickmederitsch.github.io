@@ -4,16 +4,46 @@ Astro builds the site as static HTML in `dist/`. Internal links assume hosting a
 
 ## Local development
 
-Use Node.js 22.23.4 or later and npm. From the project root, run `npm ci` after cloning or changing the lockfile.
+Use Node.js 24 to match GitHub Actions. The minimum version is 22.23.4. From the project root, run `npm ci` after cloning or changing the lockfile.
 
 | Command | Purpose |
 | --- | --- |
 | `npm run dev -- --background` | Start the development server and open the printed URL in a browser |
 | `npm run dev -- status` | Check the development server address |
 | `npm run dev -- stop` | Stop the background development server |
+| `npm run check` | Run Astro diagnostics and TypeScript type checks without emitting files |
 | `npm run build` | Validate project metadata and regenerate the static site |
 | `npm run preview -- --background` | Serve the latest build locally |
 | `npm run preview -- stop` | Stop the background preview |
+
+## GitHub Pages deployment
+
+The [deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main` and on manual requests. It follows [Astro's GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/) with separate steps for a clean install from `package-lock.json` and validation. To reproduce the build locally, run `npm ci`, `npm run check` and `npm run build` in order.
+
+The `build` job checks that the homepage, 404 page, robots file, RSS feed and sitemap files exist and contain data. It uploads only `dist/` as the Pages artifact. The `deploy` job runs after a successful build and upload. Only this job receives Pages and identity token write permissions. It publishes the artifact through the `github-pages` environment. Runs share a concurrency group so an active deployment can finish before the next run starts.
+
+### Enable Pages and publish the first build
+
+1. In [Settings → Pages](https://github.com/patrickmederitsch/patrickmederitsch.github.io/settings/pages), under **Build and deployment**, set **Source** to **GitHub Actions**. Leave **Custom domain** empty. The repository already contains the workflow, so skip the suggested starter workflows.
+2. Review and push the workflow, `package.json`, `package-lock.json` and README changes to `main` when ready. If the workflow is already on `main`, start a manual run.
+3. Open [Actions → Deploy to GitHub Pages](https://github.com/patrickmederitsch/patrickmederitsch.github.io/actions/workflows/deploy.yml). After both jobs succeed, follow the deployment URL and check [patrickmederitsch.github.io](https://patrickmederitsch.github.io/).
+
+This personal site uses the domain root. Keep Astro's default base path `/` and static output directory `dist/`. Navigation and page assets use root-relative paths. The canonical URLs, social metadata, feed discovery, RSS links and sitemap references use `https://patrickmederitsch.com` by design. Until that domain is connected, inspect the files directly on the initial host at `/rss.xml`, `/sitemap-index.xml` and `/robots.txt`. External services following the canonical domain may be unable to fetch them during this period.
+
+### Manual runs and logs
+
+Once the workflow is on the default branch, open **Actions → Deploy to GitHub Pages → Run workflow**, select `main`, then click **Run workflow**. This publishes the selected revision. For [run logs](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs), open the run for the relevant commit, choose **build** or **deploy** and expand the step you want to inspect.
+
+### Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| No run or manual button | Check that the workflow is on the default branch and Actions is enabled. Automatic runs require a push to `main`. [Manual runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) require write access. |
+| `npm ci` fails | Check the first npm error. If dependencies changed, run `npm install` locally with Node.js 24, review both package files and repeat `npm ci`. |
+| Check or build fails | Reproduce the failing command locally. Check the reported file, frontmatter, date formats and exact capitalization of image paths on Linux. A failed build skips deployment. |
+| Missing output | Check that Astro still emits static files in `dist/` and that the RSS route and sitemap integration are enabled. |
+| Deployment denied or waiting | Verify the Pages source, the workflow's `pages: write` and `id-token: write` permissions and any approval or branch rules on the `github-pages` environment. |
+| Site or assets return 404 | Check the deployed commit and URL in the run summary. Open the domain root without a repository prefix. Confirm `dist/index.html` and `dist/_astro/` exist after building. |
 
 ## Profile and research
 
