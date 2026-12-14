@@ -1,10 +1,21 @@
 ---
+import { Image } from 'astro:assets';
 import { profile } from '../site';
 ---
 
 <div class="portrait">
 	{profile.portrait ? (
-		<img src={profile.portrait} alt={profile.name} width="180" height="180" />
+		<Image
+			src={profile.portrait}
+			alt={`Portrait of ${profile.name}`}
+			width={176}
+			height={176}
+			widths={[128, 176, 256, 352]}
+			sizes="(max-width: 42rem) 128px, 176px"
+			quality={85}
+			loading="eager"
+			fetchpriority="high"
+		/>
 	) : (
 		<svg viewBox="0 0 180 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="0.85">
 			{Array.from({ length: 41 }, (_, i) => {

@@ -1,6 +1,7 @@
 // @ts-check
 import { satteri, satteriHeadingIdsPlugin } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import { renderToString } from 'katex';
 
@@ -8,12 +9,15 @@ import { renderToString } from 'katex';
 /** @param {string} tex */
 function math(tex, displayMode = false) {
 	const raw = renderToString(tex, { output: 'mathml', displayMode });
-	return { raw, mdxExpressions: false };
+	return {
+		raw: displayMode ? `<div class="equation" tabindex="0">${raw}</div>` : raw,
+		mdxExpressions: false,
+	};
 }
 
 export default defineConfig({
 	site: 'https://patrickmederitsch.com',
-	integrations: [mdx()],
+	integrations: [mdx(), sitemap()],
 	markdown: {
 		processor: satteri({
 			features: { math: true },
@@ -29,6 +33,15 @@ export default defineConfig({
 			hastPlugins: [
 				// Assign Astro's IDs before appending links so they match the table of contents.
 				satteriHeadingIdsPlugin(),
+				{
+					name: 'keyboard-scroll',
+					element: {
+						filter: ['table'],
+						visit(node, ctx) {
+							ctx.setProperty(node, 'tabIndex', 0);
+						},
+					},
+				},
 				{
 					name: 'heading-links',
 					element: {
@@ -51,6 +64,6 @@ export default defineConfig({
 				},
 			],
 		}),
-		shikiConfig: { theme: 'github-light' },
+		shikiConfig: { theme: 'github-light-high-contrast' },
 	},
 });

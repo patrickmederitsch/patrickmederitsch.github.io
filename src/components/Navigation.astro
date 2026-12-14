@@ -6,7 +6,7 @@ const current = Astro.url.pathname.split('/')[1];
 ---
 
 <nav aria-label="Main">
-	<a class="monogram" href="/" aria-label={`${profile.name} home`}>{profile.initials}<span>.</span></a>
+	<a class="monogram" href="/" aria-label={`${profile.initials}. — ${profile.name} home`}>{profile.initials}<span>.</span></a>
 	<ul>
 		{links.map(({ slug, title }) => (
 			<li>
@@ -62,6 +62,10 @@ const current = Astro.url.pathname.split('/')[1];
 
 	[aria-current] {
 		box-shadow: 0 2px var(--accent);
+	}
+
+	@media (forced-colors: active) {
+		[aria-current] { text-decoration: underline; }
 	}
 
 	@media (max-width: 42rem) {

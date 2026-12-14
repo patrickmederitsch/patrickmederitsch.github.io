@@ -46,9 +46,15 @@
 	overflow-x: auto;
 }
 
-.technical .katex:has(math[display="block"]) {
-	display: block;
+.technical .equation {
+	overflow-x: auto;
 	padding-block: 0.4rem;
+}
+
+.technical .equation .katex {
+	display: block;
+	max-width: none;
+	overflow: visible;
 }
 
 .technical math[display="block"] {
@@ -79,7 +85,7 @@
 	display: block;
 	margin-left: auto;
 	background: transparent;
-	border: 1px solid var(--rule);
+	border: 1px solid var(--muted);
 	padding: 0.3rem 0.65rem;
 	color: var(--accent);
 	font: 0.9rem/1.6 var(--sans);

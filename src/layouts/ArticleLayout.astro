@@ -17,12 +17,12 @@ interface Props {
 }
 
 const { post, headings, previous, next } = Astro.props;
-const { title, date, updated, description, tags, draft, cover, coverAlt } = post.data;
+const { title, date, updated, tags, draft, cover, coverAlt } = post.data;
 const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const hasCode = /^\s*(```|~~~|<pre\b)/m.test(post.body ?? '');
 ---
 
-<SiteLayout title={title} description={description}>
+<SiteLayout article={post.data}>
 	<article>
 		<header>
 			<a href="/blog/">← Blog</a>

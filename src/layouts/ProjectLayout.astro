@@ -11,7 +11,7 @@ interface Props {
 const { data } = Astro.props;
 ---
 
-<SiteLayout title={data.title} description={data.description}>
+<SiteLayout project={data}>
 	<article class="prose technical">
 		<header>
 			<a href="/projects/">← All projects</a>

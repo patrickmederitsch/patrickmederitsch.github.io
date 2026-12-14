@@ -11,7 +11,7 @@ const sections = [
 ];
 ---
 
-<SiteLayout title="CV">
+<SiteLayout title="CV" description={`Curriculum vitae of ${profile.name}, ${profile.title} at ${profile.institution.name} in ${profile.location}.`}>
 	<div class="prose">
 		<h1>Curriculum vitae</h1>
 		<p>{profile.name} · {profile.location}</p>

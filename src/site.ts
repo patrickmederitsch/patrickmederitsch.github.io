@@ -1,11 +1,14 @@
+import type { ImageMetadata } from 'astro';
+import portrait from './assets/profile.webp';
+
 export const profile = {
 	name: 'Patrick Mederitsch',
 	initials: 'PM',
 	title: 'AI Researcher',
 	location: 'Vienna, Austria',
 	institution: { name: 'TU Wien', url: 'https://www.tuwien.at/en/' },
-	// Set this to a public image path, e.g. '/portrait.jpg', when a portrait is available.
-	portrait: '/images/profile.webp',
+	blogDescription: 'Technical articles and research notes on artificial intelligence.',
+	portrait: portrait as ImageMetadata | undefined,
 	socials: [
 		{ name: 'GitHub', url: 'https://github.com/patrickmederitsch' },
 		{ name: 'LinkedIn', url: 'https://www.linkedin.com/in/patrick-mederitsch-8b50b4250/' },

@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#182736"/>
-  <path fill="#fcfcfb" fill-rule="evenodd" d="M6 6h10c9 0 9 12 0 12h-4v6h3v2H6v-2h2V8H6zm6 2v8h3c5 0 5-8 0-8z"/>
-  <circle cx="23" cy="23.5" r="2.5" fill="#99cde8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>PM.</title>
+  <rect width="64" height="64" rx="10" fill="#fcfcfb"/>
+  <path fill="#182736" fill-rule="evenodd" transform="scale(.86 1)" d="M3 16h13c15 0 15 18 0 18h-4v11h4v3H3v-3h3V19H3zm9 3v12h3c8 0 8-12 0-12z"/>
+  <path fill="#182736" d="M24 16h10l7 21 7-21h9v3h-3v26h2v3H44v-3h4V25l-8 23h-2l-8-23v20h4v3H23v-3h4V19h-3z"/>
+  <circle cx="60" cy="45" r="3" fill="#21648b"/>
 </svg>

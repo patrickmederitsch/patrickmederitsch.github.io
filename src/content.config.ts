@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, type ImageFunction } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 
@@ -17,6 +17,15 @@ function contentFiles(name: string, pattern: string, previewDrafts = false): Loa
 	};
 }
 
+function seoFields(image: ImageFunction) {
+	return z.object({
+		title: z.string().trim().min(1).optional(),
+		description: z.string().trim().min(1).optional(),
+		image: image().optional(),
+		imageAlt: z.string().trim().min(1).optional(),
+	}).optional();
+}
+
 const articleDate = z.union([z.date(), z.iso.date()]).pipe(z.coerce.date());
 
 const blog = defineCollection({
@@ -31,6 +40,7 @@ const blog = defineCollection({
 		coverAlt: z.string().default(''),
 		featured: z.boolean().default(false),
 		draft: z.boolean().default(false),
+		seo: seoFields(image),
 	}).refine(({ date, updated }) => !updated || updated >= date, {
 		message: 'The update date must be on or after publication.',
 		path: ['updated'],
@@ -51,6 +61,7 @@ const projects = defineCollection({
 		publicationUrl: z.httpUrl().optional(),
 		featured: z.boolean().default(false),
 		draft: z.boolean().default(false),
+		seo: seoFields(image),
 	}),
 });
 

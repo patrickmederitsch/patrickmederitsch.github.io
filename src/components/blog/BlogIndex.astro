@@ -1,5 +1,6 @@
 ---
 import { publishedPosts, tagsFor, tagSlug } from '../../data/blog';
+import { profile } from '../../site';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostList from './PostList.astro';
 import Tags from './Tags.astro';
@@ -16,7 +17,7 @@ const filtered = tag
 const title = tag ? `Blog — ${tag}` : 'Blog';
 ---
 
-<SiteLayout title={title}>
+<SiteLayout title={title} description={tag ? `Articles by ${profile.name} on ${tag}.` : profile.blogDescription}>
 	<div class="prose">
 		<header>
 			<h1>{title}</h1>

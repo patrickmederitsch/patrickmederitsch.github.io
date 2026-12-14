@@ -8,7 +8,7 @@ export const GET: APIRoute = async ({ site }) => {
 	return rss({
 		site: site!,
 		title: `${profile.name} — Blog`,
-		description: 'Technical articles and research notes on artificial intelligence.',
+		description: profile.blogDescription,
 		items: posts.map(post => ({
 			title: post.data.title,
 			description: post.data.description,

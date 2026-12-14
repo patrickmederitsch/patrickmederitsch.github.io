@@ -19,7 +19,37 @@ Use Node.js 22.23.4 or later and npm. From the project root, run `npm ci` after 
 
 Edit `src/site.ts` for personal details, navigation and social links. The homepage and Research page share the question in `src/data/research.ts`. Edit the motivation and four provisional research directions in that file. Keep completed work in Projects and Publications.
 
-To replace the illustration, add a portrait at `public/portrait.jpg` and set `profile.portrait` to `'/portrait.jpg'` in `src/site.ts`. The image is cropped to the same circle on desktop and mobile. An empty string restores the illustration.
+To change the portrait, replace `src/assets/profile.webp` or update the image import in `src/site.ts`. Astro generates several sizes from this file and reserves space for the circular crop. To use the illustration, remove the import and set `portrait: undefined as ImageMetadata | undefined`. The original JPEG in `originals/` stays outside the production build.
+
+## Search and social previews
+
+The `site` setting in `astro.config.mjs` defines the canonical origin, `https://patrickmederitsch.com`. It also applies to local builds. For a new static page, pass a unique `title` and `description` to `SiteLayout`. The homepage uses the name and professional title from `src/site.ts`.
+
+`src/components/Metadata.astro` generates canonical URLs, Open Graph and X cards, feed discovery and JSON-LD. The Person and WebSite records use the shared profile. Published articles also get BlogPosting data with the author, publication date and any revision date. Edit `profile.blogDescription` to change the description shared by the blog index and RSS channel.
+
+### Override an article or project
+
+By default, the layout uses the entry's title and description. For a custom search or sharing preview, add any of these optional fields under `seo` in the same Markdown or MDX frontmatter.
+
+```yaml
+seo:
+  title: "Short title for search and sharing"
+  description: "A concise summary for readers who see this link."
+  image: ./social.png
+  imageAlt: "Describe the contents of the preview image"
+```
+
+The layout appends the author's name to the title. Overrides leave the visible heading, list entries and RSS summary unchanged. Keep image files beside the entry and use a relative path. Supply descriptive alt text for informative images.
+
+The preview uses `seo.image` first, then the article's `cover` or project's `preview` when no override is set. Use PNG, JPEG or WebP. Missing or unsupported preview formats fall back to `public/images/social.png`. A path to a nonexistent local file fails validation at build time.
+
+The default 1200 × 630 PNG includes the portrait, name, role, location and domain. Replace it manually when those change. Keep the same dimensions or update the defaults in `Metadata.astro`. The PM. icons are `public/favicon.svg` and `public/favicon.ico`.
+
+### Check a production build
+
+1. Run `npm run build` and `npm run preview -- --background`. Open the printed address. Inspect page source for the canonical URL, preview image, description and structured data.
+2. Visit `/robots.txt`, `/sitemap-index.xml`, `/sitemap-0.xml` and `/rss.xml`. Astro's sitemap integration lists public pages. The feed contains published blog posts only and can be empty. Check that drafts are absent from both and that an unknown path serves the custom `404.html` with a working home link.
+3. Check small and large screens. Use Tab and Enter to test the skip link and navigation. Check focus indicators and try scrolling wide tables and equations with the arrow keys. Test any interactive examples with a keyboard and respect reduced-motion preferences when adding motion.
 
 ## Blog
 

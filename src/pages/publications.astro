@@ -7,7 +7,7 @@ import { profile } from '../site';
 const scholar = profile.socials.find(({ name }) => name === 'Google Scholar');
 ---
 
-<SiteLayout title="Publications">
+<SiteLayout title="Publications" description={`Research publications by ${profile.name} and a link to Google Scholar.`}>
 	<div class="prose">
 		<h1>Publications</h1>
 		{publications.length === 0 && <p>No publications are listed here yet.</p>}

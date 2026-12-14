@@ -1,12 +1,13 @@
 ---
 import ProjectList from '../../components/ProjectList.astro';
 import { publishedProjects } from '../../data/projects';
+import { profile } from '../../site';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
 const projects = await publishedProjects();
 ---
 
-<SiteLayout title="Projects">
+<SiteLayout title="Projects" description={`AI research and engineering projects by ${profile.name}, with technical descriptions and related resources.`}>
 	<div class="prose">
 		<h1>Projects</h1>
 		{projects.length > 0
