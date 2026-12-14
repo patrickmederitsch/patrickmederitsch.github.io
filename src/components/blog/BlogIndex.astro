@@ -1,0 +1,42 @@
+---
+import { publishedPosts, tagsFor, tagSlug } from '../../data/blog';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PostList from './PostList.astro';
+import Tags from './Tags.astro';
+
+interface Props {
+	tag?: string;
+}
+
+const { tag } = Astro.props;
+const posts = await publishedPosts();
+const filtered = tag
+	? posts.filter(post => post.data.tags.some(topic => tagSlug(topic) === tagSlug(tag)))
+	: posts;
+const title = tag ? `Blog — ${tag}` : 'Blog';
+---
+
+<SiteLayout title={title}>
+	<div class="prose">
+		<header>
+			<h1>{title}</h1>
+			<a href="/rss.xml">RSS feed</a>
+		</header>
+		<Tags tags={tagsFor(posts)} filter active={tag} />
+		{filtered.length > 0 ? <PostList posts={filtered} /> : <p>No articles have been published yet.</p>}
+	</div>
+</SiteLayout>
+
+<style>
+	header {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 1rem;
+	}
+
+	header a {
+		font-size: 1rem;
+	}
+</style>

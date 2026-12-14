@@ -1,0 +1,27 @@
+<script is:inline type="module">
+	for (const code of document.querySelectorAll('article pre > code')) {
+		const pre = code.parentElement;
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'copy-code';
+		button.textContent = 'Copy code';
+		button.setAttribute('aria-live', 'polite');
+		let reset;
+		button.addEventListener('click', async () => {
+			clearTimeout(reset);
+			try {
+				await navigator.clipboard.writeText(code.textContent);
+				button.textContent = 'Copied';
+			} catch {
+				const range = document.createRange();
+				range.selectNodeContents(code);
+				const selection = window.getSelection();
+				selection.removeAllRanges();
+				selection.addRange(range);
+				button.textContent = 'Selected for manual copy';
+			}
+			reset = setTimeout(() => button.textContent = 'Copy code', 2500);
+		});
+		pre.before(button);
+	}
+</script>

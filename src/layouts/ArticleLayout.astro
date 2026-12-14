@@ -1,0 +1,155 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import CodeCopy from '../components/blog/CodeCopy.astro';
+import DateLabel from '../components/blog/DateLabel.astro';
+import Tags from '../components/blog/Tags.astro';
+import { postUrl, readingTime, type Post } from '../data/blog';
+import { profile } from '../site';
+import SiteLayout from './SiteLayout.astro';
+import '../styles/technical.css';
+
+interface Props {
+	post: Post;
+	headings: MarkdownHeading[];
+	previous?: Post;
+	next?: Post;
+}
+
+const { post, headings, previous, next } = Astro.props;
+const { title, date, updated, description, tags, draft, cover, coverAlt } = post.data;
+const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
+const hasCode = /^\s*(```|~~~|<pre\b)/m.test(post.body ?? '');
+---
+
+<SiteLayout title={title} description={description}>
+	<article>
+		<header>
+			<a href="/blog/">← Blog</a>
+			{draft && <strong>Draft preview</strong>}
+			<h1>{title}</h1>
+			<p class="meta byline">
+				{profile.name} · <DateLabel date={date} />
+				{updated && <> · Updated <DateLabel date={updated} /></>}
+				{' · '}<span>{readingTime(post)}</span>
+			</p>
+			{!draft && <Tags tags={tags} />}
+			{draft && tags.length > 0 && <p class="meta">{tags.join(' · ')}</p>}
+			{cover && <Image src={cover} alt={coverAlt} loading="eager" />}
+		</header>
+
+		{contents.length > 0 && (
+			<nav aria-label="Table of contents">
+				<h2>Contents</h2>
+				<ul>
+					{contents.map(({ depth, slug, text }) => (
+						<li class:list={{ nested: depth === 3 }}><a href={`#${slug}`}>{text}</a></li>
+					))}
+				</ul>
+			</nav>
+		)}
+
+		<div class="prose technical">
+			<slot />
+		</div>
+		{hasCode && <CodeCopy />}
+	</article>
+
+	{(previous || next) && (
+		<nav class="adjacent" aria-label="Other articles">
+			{previous && <a rel="prev" href={postUrl(previous)}><span class="meta">← Previous</span>{previous.data.title}</a>}
+			{next && <a rel="next" href={postUrl(next)}><span class="meta">Next →</span>{next.data.title}</a>}
+		</nav>
+	)}
+</SiteLayout>
+
+<style>
+	article, .adjacent {
+		overflow-wrap: anywhere;
+	}
+
+	header {
+		margin-bottom: 2rem;
+	}
+
+	strong {
+		margin-left: 1.25rem;
+		color: var(--muted);
+	}
+
+	h1 {
+		margin-top: 1.25rem;
+		text-wrap: balance;
+	}
+
+	.byline {
+		text-wrap: balance;
+	}
+
+	.byline span, .byline :global(time) {
+		white-space: nowrap;
+	}
+
+	header :global(img) {
+		width: 100%;
+		height: auto;
+		margin-top: 1rem;
+	}
+
+	article nav {
+		border-block: 1px solid var(--rule);
+		padding-block: 1.25rem;
+		margin-bottom: 2rem;
+	}
+
+	h2 {
+		font-size: 1.45rem;
+	}
+
+	ul {
+		list-style: none;
+		margin: 0.6rem 0 0;
+		padding: 0;
+	}
+
+	li {
+		padding-block: 0.15rem;
+	}
+
+	.nested {
+		padding-left: 1.4rem;
+	}
+
+	li a {
+		text-decoration: none;
+	}
+
+	li a:hover {
+		text-decoration: underline;
+	}
+
+	.adjacent {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		border-top: 1px solid var(--rule);
+		margin-top: 3rem;
+		padding-top: 1.5rem;
+	}
+
+	.adjacent span {
+		display: block;
+	}
+
+	[rel="next"] {
+		grid-column: 2;
+		text-align: right;
+	}
+
+	@media (max-width: 32rem) {
+		.adjacent {
+			display: flex;
+			flex-direction: column;
+		}
+	}
+</style>

@@ -1,0 +1,46 @@
+---
+import { postUrl, readingTime, type Post } from '../../data/blog';
+import DateLabel from './DateLabel.astro';
+import Tags from './Tags.astro';
+
+interface Props {
+	posts: Post[];
+	compact?: boolean;
+}
+
+const { posts, compact } = Astro.props;
+const Heading = compact ? 'h3' : 'h2';
+---
+
+<ul class="entries">
+	{posts.map(post => (
+		<li>
+			<div class="meta">
+				<DateLabel date={post.data.date} />
+				{!compact && ` · ${readingTime(post)}`}
+				{!compact && post.data.featured && ' · Featured'}
+			</div>
+			<Heading><a href={postUrl(post)}>{post.data.title}</a></Heading>
+			<p>{post.data.description}</p>
+			{!compact && <Tags tags={post.data.tags} />}
+		</li>
+	))}
+</ul>
+
+<style>
+	.entries {
+		margin-top: 1.5rem;
+	}
+
+	h2, h3 {
+		margin-top: 0.35rem;
+	}
+
+	h2 {
+		font-size: clamp(1.45rem, 3vw, 1.7rem);
+	}
+
+	li :global(ul) {
+		margin: 0.6rem 0 0;
+	}
+</style>

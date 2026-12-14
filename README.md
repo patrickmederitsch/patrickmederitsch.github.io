@@ -1,6 +1,6 @@
 # Patrick Mederitsch’s research website
 
-Astro builds the site as static HTML in `dist/`. Internal links assume hosting at the domain root. No application server or client-side JavaScript is required.
+Astro builds the site as static HTML in `dist/`. Internal links assume hosting at the domain root. Reading and navigation work without JavaScript. Code copying and interactive demonstrations use small scripts on the articles that need them.
 
 ## Local development
 
@@ -20,6 +20,84 @@ Use Node.js 22.23.4 or later and npm. From the project root, run `npm ci` after 
 Edit `src/site.ts` for personal details, navigation and social links. The homepage and Research page share the question in `src/data/research.ts`. Edit the motivation and four provisional research directions in that file. Keep completed work in Projects and Publications.
 
 To replace the illustration, add a portrait at `public/portrait.jpg` and set `profile.portrait` to `'/portrait.jpg'` in `src/site.ts`. The image is cropped to the same circle on desktop and mobile. An empty string restores the illustration.
+
+## Blog
+
+### Create and preview an article
+
+Create one file at `src/content/blog/my-article.md`. The filename becomes `/blog/my-article/`. For a post with several assets, `src/content/blog/my-article/index.md` gives the same URL. Use a unique lowercase path with hyphens and reserve `tags/` for the topic pages.
+
+```markdown
+---
+title: "Replace with the article title"
+description: "Summarize the article in a sentence."
+date: 2026-12-14
+tags: [Machine learning, Probability]
+draft: true
+---
+
+Write the introduction here.
+
+## First section
+
+Add the explanation here.
+```
+
+Run `npm run dev -- --background` and append `/blog/my-article/` to the printed address. Drafts are available by direct URL in development. They stay out of listings, topic pages, Recent Writing, previous and next links, and RSS. Visit `/blog/softmax/` to try the educational draft in `src/content/blog/softmax.mdx`.
+
+### Publish and organize
+
+Replace the example date, set `draft: false`, run `npm run build`, then use `npm run preview -- --background` to review the static site. This only builds a local copy. No manual index, homepage or feed edits are needed.
+
+| Field | How to use it |
+| --- | --- |
+| `title`, `description`, `date` | Required. Use a publication date in `YYYY-MM-DD` format. Dates are displayed in UTC. |
+| `updated` | Optional revision date on or after publication. It does not change the publication order. |
+| `tags` | Optional list of topics. Use consistent spelling. Each topic gets a static filter page, e.g. `/blog/tags/machine-learning/`. |
+| `cover`, `coverAlt` | Optional image relative to the article, e.g. `./cover.webp`, and its text alternative. |
+| `featured` | Defaults to `false`. Marks a post as featured in the blog list without changing chronological order. |
+| `draft` | Set to `true` while writing. Omitting it makes the article public in the next build, even with a future date. |
+
+The three newest published articles appear under Recent Writing. The feed at `/rss.xml` includes all published summaries and canonical links. Keep draft assets next to their source files. Anything in `public/` is always copied, and draft status does not hide files in a public Git repository.
+
+### Write technical content
+
+The layout supplies the title. Use `##` and `###` headings for the automatic table of contents and permalink targets. Reading time is an estimate based on 220 words per minute.
+
+- Use inline math such as `$x^2$` or put display math between lines containing only `$$`. KaTeX renders MathML at build time.
+- Use fenced code blocks with a language such as `python`, `js` or `rust` for highlighting and a copy button. On browsers that deny clipboard access, the button selects the code for manual copying.
+- Use Markdown tables, `>` for quotations, and ordinary links for scientific references. Add a footnote with `[^note]` and define it with `[^note]: Footnote text.` on a separate line.
+- Use `![Text alternative](./plot.png)` for a local image. To include a caption in Markdown, use a standard HTML `<figure>` with `<img>` and `<figcaption>` for an already public image. For a local, article-specific captioned image use the MDX example below.
+
+````markdown
+$$
+p_i = \frac{\exp(z_i)}{\sum_j \exp(z_j)}
+$$
+
+```python
+from math import exp
+print(exp(0))
+```
+````
+
+### Embed components with MDX
+
+Use `.mdx` with the same frontmatter when the article needs components. Put imports below the frontmatter, and adjust paths for nested articles. This example assumes a file directly under `src/content/blog/`.
+
+```mdx
+import { Image } from 'astro:assets';
+import plot from './plot.png';
+import Softmax from '../../components/demos/Softmax.astro';
+
+<figure>
+  <Image src={plot} alt="Describe the trend or comparison shown" />
+  <figcaption>Explain the figure here.</figcaption>
+</figure>
+
+<Softmax logits={[2, 1, 0]} temperature={1} />
+```
+
+The softmax demonstration accepts at least two finite logits and a temperature from 0.1 to 5 in steps of 0.1. Each instance has its own controls. For another visualization, create an Astro component in `src/components/demos/`, render its initial state in HTML or SVG and keep its client script in that component. Import it only in the MDX articles that use it.
 
 ## Projects
 

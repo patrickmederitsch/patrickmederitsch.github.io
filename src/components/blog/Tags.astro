@@ -1,0 +1,37 @@
+---
+import { tagSlug } from '../../data/blog';
+
+interface Props {
+	tags: string[];
+	filter?: boolean;
+	active?: string;
+}
+const { tags, filter, active } = Astro.props;
+---
+
+{tags.length > 0 && (
+	<ul class="meta" aria-label={filter ? 'Filter articles by topic' : 'Topics'}>
+		{filter && <li><a href="/blog/" aria-current={!active ? 'page' : undefined}>All topics</a></li>}
+		{tags.map(tag => (
+			<li>
+				<a href={`/blog/tags/${tagSlug(tag)}/`} aria-current={active === tag ? 'page' : undefined}>{tag}</a>
+			</li>
+		))}
+	</ul>
+)}
+
+<style>
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		padding: 0;
+		list-style: none;
+	}
+
+	[aria-current] {
+		color: var(--ink);
+		font-weight: 600;
+		text-decoration: none;
+	}
+</style>

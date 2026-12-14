@@ -1,0 +1,13 @@
+---
+import BlogIndex from '../../../components/blog/BlogIndex.astro';
+import { publishedPosts, tagsFor, tagSlug } from '../../../data/blog';
+
+export async function getStaticPaths() {
+	return tagsFor(await publishedPosts()).map(tag => ({
+		params: { tag: tagSlug(tag) },
+		props: { tag },
+	}));
+}
+---
+
+<BlogIndex tag={Astro.props.tag} />

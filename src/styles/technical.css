@@ -1,0 +1,104 @@
+.technical :is(h2, h3, h4, h5, h6, [id]) {
+	scroll-margin-top: 1.5rem;
+}
+
+.technical .permalink {
+	display: inline-block;
+	margin-left: 0.5rem;
+	font: 1rem/1.5 var(--sans);
+	text-decoration: none;
+}
+
+.technical .permalink::before {
+	content: '#';
+}
+
+.technical .permalink:hover {
+	text-decoration: underline;
+}
+
+.technical figure {
+	margin-inline: 0;
+}
+
+.technical figure img {
+	display: block;
+	margin-inline: auto;
+}
+
+.technical figcaption {
+	font-size: 0.95rem;
+	color: var(--muted);
+	margin-top: 0.6rem;
+}
+
+.technical blockquote {
+	margin-inline: 0;
+	padding-inline-start: 1.25rem;
+	border-inline-start: 3px solid var(--accent);
+	color: var(--muted);
+}
+
+.technical .katex {
+	display: inline-block;
+	max-width: 100%;
+	vertical-align: middle;
+	overflow-x: auto;
+}
+
+.technical .katex:has(math[display="block"]) {
+	display: block;
+	padding-block: 0.4rem;
+}
+
+.technical math[display="block"] {
+	width: max-content;
+	margin-inline: auto;
+}
+
+.technical table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: 1rem;
+	overflow-wrap: normal;
+}
+
+.technical :is(th, td) {
+	padding: 0.4rem 1rem;
+	border-bottom: 1px solid var(--rule);
+}
+
+.technical pre {
+	font-size: 0.95rem;
+	border: 1px solid var(--rule);
+	white-space: pre;
+}
+
+.technical .copy-code {
+	display: block;
+	margin-left: auto;
+	background: transparent;
+	border: 1px solid var(--rule);
+	padding: 0.3rem 0.65rem;
+	color: var(--accent);
+	font: 0.9rem/1.6 var(--sans);
+	cursor: pointer;
+}
+
+.technical .copy-code:hover {
+	border-color: var(--accent);
+}
+
+.technical .copy-code + pre {
+	margin-top: 0.4rem;
+}
+
+.technical .footnotes {
+	margin-top: 3rem;
+	font-size: 0.95rem;
+}
+
+.technical .footnotes h2 {
+	font-size: 1.45rem;
+}

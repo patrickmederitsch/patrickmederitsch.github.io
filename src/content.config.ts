@@ -1,20 +1,44 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const projectFiles = glob({ base: './src/content/projects', pattern: '**/*.md' });
-
-const projects = defineCollection({
-	loader: {
-		name: 'projects',
+// Filtering page routes alone would still emit draft images and MDX imports.
+function contentFiles(name: string, pattern: string, previewDrafts = false): Loader {
+	const files = glob({ base: `./src/content/${name}`, pattern });
+	return {
+		name,
 		async load(context) {
-			await projectFiles.load(context);
-			// A route filter alone still lets Astro emit images referenced only by drafts.
+			await files.load(context);
+			if (previewDrafts) return;
 			for (const [id, entry] of context.store.entries()) {
 				if (entry.data.draft) context.store.delete(id);
 			}
 		},
-	},
+	};
+}
+
+const articleDate = z.union([z.date(), z.iso.date()]).pipe(z.coerce.date());
+
+const blog = defineCollection({
+	loader: contentFiles('blog', '**/*.{md,mdx}', import.meta.env.DEV),
+	schema: ({ image }) => z.object({
+		title: z.string().trim().min(1),
+		description: z.string().trim().min(1),
+		date: articleDate,
+		updated: articleDate.optional(),
+		tags: z.array(z.string().trim().min(1)).default([]),
+		cover: image().optional(),
+		coverAlt: z.string().default(''),
+		featured: z.boolean().default(false),
+		draft: z.boolean().default(false),
+	}).refine(({ date, updated }) => !updated || updated >= date, {
+		message: 'The update date must be on or after publication.',
+		path: ['updated'],
+	}),
+});
+
+const projects = defineCollection({
+	loader: contentFiles('projects', '**/*.md'),
 	schema: ({ image }) => z.object({
 		title: z.string().trim().min(1),
 		description: z.string().trim().min(1),
@@ -30,4 +54,4 @@ const projects = defineCollection({
 	}),
 });
 
-export const collections = { projects };
+export const collections = { projects, blog };

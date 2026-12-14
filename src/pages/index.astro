@@ -2,6 +2,8 @@
 import Portrait from '../components/Portrait.astro';
 import ProjectList from '../components/ProjectList.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import PostList from '../components/blog/PostList.astro';
+import { publishedPosts } from '../data/blog';
 import { publishedProjects } from '../data/projects';
 import { question } from '../data/research';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -10,6 +12,7 @@ import { profile } from '../site';
 const selectedWork = (await publishedProjects())
 	.filter(({ data }) => data.featured)
 	.slice(0, 3);
+const recentWriting = (await publishedPosts()).slice(0, 3);
 ---
 
 <SiteLayout description={`${profile.name}, ${profile.title} at ${profile.institution.name} in ${profile.location}. I study how experience shapes the capabilities of learning systems.`}>
@@ -50,6 +53,12 @@ const selectedWork = (await publishedProjects())
 			<section aria-labelledby="selected-work">
 				<h2 id="selected-work">Selected Work</h2>
 				<ProjectList projects={selectedWork} heading="h3" />
+			</section>
+		)}
+		{recentWriting.length > 0 && (
+			<section aria-labelledby="recent-writing">
+				<h2 id="recent-writing">Recent Writing</h2>
+				<PostList posts={recentWriting} compact />
 			</section>
 		)}
 	</div>

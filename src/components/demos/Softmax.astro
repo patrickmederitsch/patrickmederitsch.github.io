@@ -1,0 +1,158 @@
+---
+import { softmax } from './softmax';
+
+interface Props {
+	logits?: number[];
+	temperature?: number;
+}
+
+const { logits = [2, 1, 0], temperature = 1 } = Astro.props;
+if (logits.length < 2 || !logits.every(Number.isFinite) || !(temperature >= 0.1 && temperature <= 5)) {
+	throw new Error('Provide at least two finite logits and a temperature from 0.1 to 5.');
+}
+const probabilities = softmax(logits, temperature);
+---
+
+<softmax-demo>
+	<figure>
+		<figcaption><strong>Educational demonstration</strong></figcaption>
+		<p>Adjust the logits or temperature. Each bar shows the probability assigned to one option.</p>
+		<label class="temperature">
+			Temperature
+			<input type="range" min="0.1" max="5" step="0.1" value={temperature} />
+			<output>{temperature.toFixed(1)}</output>
+		</label>
+		{logits.map((value, i) => (
+			<div class="row">
+				<label>
+					<span>Logit {i + 1}</span>
+					<input type="number" step="any" value={value} required />
+				</label>
+				<svg viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true">
+					<rect width={100 * probabilities[i]} height="8" />
+				</svg>
+				<output aria-label={`Probability ${i + 1}`}>{(100 * probabilities[i]).toFixed(1)}%</output>
+			</div>
+		))}
+		<p role="status" hidden>Enter a number for every logit.</p>
+		<button type="button">Reset</button>
+	</figure>
+</softmax-demo>
+
+<script>
+	import { softmax } from './softmax';
+
+	class SoftmaxDemo extends HTMLElement {
+		connectedCallback() {
+			const slider = this.querySelector<HTMLInputElement>('input[type=range]')!;
+			const inputs = [...this.querySelectorAll<HTMLInputElement>('input[type=number]')];
+			const bars = this.querySelectorAll('rect');
+			const outputs = this.querySelectorAll('output');
+			const message = this.querySelector<HTMLElement>('[role=status]')!;
+
+			const update = () => {
+				const values = inputs.map(input => input.valueAsNumber);
+				const valid = values.every(Number.isFinite);
+				message.hidden = valid;
+				const probabilities = valid ? softmax(values, slider.valueAsNumber) : [];
+				outputs[0].value = slider.valueAsNumber.toFixed(1);
+				bars.forEach((bar, i) => {
+					const percent = 100 * (probabilities[i] ?? 0);
+					bar.setAttribute('width', String(percent));
+					outputs[i + 1].value = valid ? `${percent.toFixed(1)}%` : '—';
+				});
+			};
+
+			this.oninput = update;
+			this.querySelector('button')!.onclick = () => {
+				for (const input of [slider, ...inputs]) input.value = input.defaultValue;
+				update();
+			};
+			update();
+		}
+	}
+	customElements.define('softmax-demo', SoftmaxDemo);
+</script>
+
+<style>
+	softmax-demo {
+		display: block;
+		font-size: 1rem;
+		border-block: 1px solid var(--rule);
+		padding-block: 1.3rem;
+	}
+
+	figure, figcaption {
+		margin: 0;
+	}
+
+	strong {
+		color: var(--ink);
+	}
+
+	.temperature, .row {
+		display: grid;
+		grid-template-columns: 9rem minmax(0, 1fr) 4.5rem;
+		align-items: center;
+		gap: 0.75rem;
+		margin-block: 0.8rem;
+	}
+
+	.row label {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		white-space: nowrap;
+	}
+
+	input {
+		width: 100%;
+		min-width: 0;
+		font: inherit;
+		accent-color: var(--accent);
+	}
+
+	input[type=number], button {
+		padding: 0.25rem;
+		border: 1px solid var(--rule);
+		color: var(--ink);
+		background: var(--paper);
+	}
+
+	svg {
+		width: 100%;
+		height: 1rem;
+		background: var(--rule);
+		fill: var(--accent);
+	}
+
+	output {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	button {
+		cursor: pointer;
+		color: var(--accent);
+		font: inherit;
+		padding-inline: 0.8rem;
+	}
+
+	button:hover {
+		border-color: var(--accent);
+	}
+
+	@media (max-width: 34rem) {
+		.temperature, .row {
+			grid-template-columns: 5.5rem minmax(0, 1fr) 4rem;
+			gap: 0.5rem;
+			font-size: 0.9rem;
+		}
+
+		.row label {
+			flex-direction: column;
+			align-items: start;
+			gap: 0;
+		}
+	}
+</style>

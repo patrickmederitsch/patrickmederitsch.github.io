@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ProjectMeta from '../components/ProjectMeta.astro';
+import '../styles/technical.css';
 import SiteLayout from './SiteLayout.astro';
 
 interface Props {
@@ -11,7 +12,7 @@ const { data } = Astro.props;
 ---
 
 <SiteLayout title={data.title} description={data.description}>
-	<article class="prose">
+	<article class="prose technical">
 		<header>
 			<a href="/projects/">← All projects</a>
 			<h1>{data.title}</h1>
@@ -39,35 +40,5 @@ const { data } = Astro.props;
 
 	header :global(p) {
 		margin: 0.8rem 0 0;
-	}
-
-	article :global(figure) {
-		margin-inline: 0;
-	}
-
-	article :global(figcaption) {
-		font-size: 0.95rem;
-		color: var(--muted);
-	}
-
-	article :global(table),
-	article > :global(.katex) {
-		display: block;
-		overflow-x: auto;
-	}
-
-	article :global(table) {
-		border-collapse: collapse;
-		font-size: 1rem;
-	}
-
-	article :global(:is(th, td)) {
-		padding: 0.4rem 1rem;
-		border-bottom: 1px solid var(--rule);
-	}
-
-	article :global(pre) {
-		font-size: 0.95rem;
-		border: 1px solid var(--rule);
 	}
 </style>

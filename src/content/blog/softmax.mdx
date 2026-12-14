@@ -1,0 +1,91 @@
+---
+title: How temperature shapes softmax
+description: Change three scores and a temperature to see how softmax assigns probabilities.
+date: 2026-12-14
+tags: [Machine learning, Probability]
+draft: true
+---
+
+import { Image } from 'astro:assets';
+import Softmax from '../../components/demos/Softmax.astro';
+import curve from './temperature.svg';
+
+Suppose a model gives three possible next words scores of 2, 1 and 0. How often would we sample the highest-scoring word? The answer depends on temperature.
+
+This walkthrough uses invented scores for teaching. All probabilities below follow directly from the formula.
+
+## From scores to probabilities
+
+A *logit* is a score before normalization. For logits $z_1, \ldots, z_n$ and temperature $T > 0$, softmax assigns option $i$ the probability
+
+$$
+p_i(T) = \frac{\exp(z_i/T)}{\sum_{j=1}^{n} \exp(z_j/T)}.
+$$
+
+Every term in the denominator is positive. Each numerator appears in that sum exactly once, so the probabilities add up to one.[^rounding]
+
+### Why temperature matters
+
+Compare two options by dividing their probabilities. The denominator cancels.
+
+$$
+\frac{p_i(T)}{p_j(T)} = \exp\!\left(\frac{z_i-z_j}{T}\right)
+$$
+
+For a gap of one, the odds are about 2.72 to 1 at $T=1$ and 7.39 to 1 at $T=0.5$. The ranking stays the same.
+
+## Try it yourself
+
+<Softmax logits={[2, 1, 0]} temperature={1} />
+
+> Set all three scores to the same value. Can you change the distribution by moving the temperature slider?
+
+### Worked examples
+
+These values use the original scores. Compare the rows with the percentages in the demonstration.
+
+| Temperature | First option | Second option | Third option |
+| -----------:| ------------:| -------------:| ------------:|
+| 0.5 | 86.7% | 11.7% | 1.6% |
+| 1.0 | 66.5% | 24.5% | 9.0% |
+| 2.0 | 50.6% | 30.7% | 18.6% |
+
+<figure>
+  <Image src={curve} alt="The first option’s probability falls from nearly 100% at a temperature of 0.1 to about 40% at 5." />
+  <figcaption>Figure 1. Probability of the highest score for logits [2, 1, 0]. The dots mark the three temperatures in the table.</figcaption>
+</figure>
+
+As temperature increases, each scaled score approaches zero. All three weights approach one, so each option’s probability approaches one third.
+
+## Computing softmax in Python
+
+Subtract the largest logit before exponentiating. This keeps the largest exponent at zero and prevents overflow. Shifting every score by the same amount leaves all pairwise differences unchanged.
+
+```python
+from math import exp
+
+def softmax(logits, temperature=1.0):
+    if temperature <= 0:
+        raise ValueError("Temperature must be positive")
+    largest = max(logits)
+    weights = [exp((z - largest) / temperature) for z in logits]
+    total = sum(weights)
+    return [weight / total for weight in weights]
+
+print(softmax([2, 1, 0]))
+```
+
+The same calculation in JavaScript uses the built-in exponential function.
+
+```js
+const logits = [2, 1, 0];
+const weights = logits.map(z => Math.exp(z - Math.max(...logits)));
+const total = weights.reduce((sum, weight) => sum + weight, 0);
+console.log(weights.map(weight => weight / total));
+```
+
+## Further reading
+
+For an application of temperature in knowledge distillation, see [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) by Hinton, Vinyals and Dean.
+
+[^rounding]: Rounding each probability separately can make the displayed percentages add up to slightly more or less than 100%.

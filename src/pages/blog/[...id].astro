@@ -1,0 +1,38 @@
+---
+import type { MarkdownInstance, MDXInstance } from 'astro';
+import { getCollection, render } from 'astro:content';
+import { publishedPosts } from '../../data/blog';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+	const posts = await publishedPosts();
+	const drafts = import.meta.env.DEV
+		? await getCollection('blog', ({ data }) => data.draft)
+		: [];
+	return [...posts, ...drafts].map((post, index) => ({
+		params: { id: post.id },
+		props: {
+			post,
+			previous: post.data.draft ? undefined : posts[index + 1],
+			next: post.data.draft ? undefined : posts[index - 1],
+		},
+	}));
+}
+
+const { post, previous, next } = Astro.props;
+
+// A simultaneous production build removes drafts from Astro's generated import map.
+// Load the local draft module directly so its preview survives the rebuild.
+type Preview = MarkdownInstance<typeof post.data> | MDXInstance<typeof post.data>;
+const previews = import.meta.env.DEV
+	? import.meta.glob<Preview>('/src/content/blog/**/*.{md,mdx}')
+	: {};
+const preview = post.data.draft ? await previews[`/${post.filePath}`]() : undefined;
+const { Content, headings } = preview
+	? { Content: preview.Content, headings: preview.getHeadings() }
+	: await render(post);
+---
+
+<ArticleLayout post={post} headings={headings} previous={previous} next={next}>
+	<Content />
+</ArticleLayout>
