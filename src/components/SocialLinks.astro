@@ -1,0 +1,76 @@
+---
+import { profile } from '../site';
+
+const icons = {
+	GitHub: 'M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.66-3.7-1.3-3.7-1.3-.5-1.26-1.22-1.6-1.22-1.6-1-.68.08-.67.08-.67 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.2 3.2.92.1-.71.39-1.2.7-1.47-2.44-.28-5-1.22-5-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.13a10.5 10.5 0 0 1 5.51 0c2.1-1.43 3.02-1.13 3.02-1.13.6 1.51.23 2.63.11 2.91.71.77 1.14 1.75 1.14 2.95 0 4.23-2.58 5.16-5.03 5.43.4.34.75 1 .75 2.04v3c0 .29.2.64.76.53A11 11 0 0 0 12 1Z',
+	LinkedIn: 'M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM5 9.5V19h3V9.5ZM6.5 5a1.72 1.72 0 1 0 0 3.44A1.72 1.72 0 0 0 6.5 5ZM10 9.5V19h3v-4.8c0-2.9 3.2-3 3.2 0V19h3v-5.6c0-5.1-4.7-4.9-6.3-2.6V9.5Z',
+	'Google Scholar': 'M0 9 12 1l12 8-4.3 3A8.4 8.4 0 0 0 4.3 12ZM12 9a7 7 0 1 0 0 14 7 7 0 1 0 0-14Z',
+	X: 'M2 2h6.2l5.2 7.1L19.6 2h2.2l-7.4 8.4L22.5 22h-6.2l-5.7-8L3.5 22H1.3l8.3-9.4ZM5 3.6l12.1 16.8h2.3L7.3 3.6Z',
+};
+---
+
+<ul aria-label="Social profiles">
+	{profile.socials.map(({ name, url }) => (
+		<li>
+			<a href={url} aria-label={name}>
+				<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+					<path d={icons[name]} />
+				</svg>
+				{name !== 'X' && <span>{name}</span>}
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem clamp(1rem, 3vw, 1.65rem);
+		margin: 1.1rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.96rem;
+		font-weight: 500;
+	}
+
+	a {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.5rem;
+		min-height: 2.25rem;
+		gap: 0.4em;
+		padding-block: 0.3rem;
+		text-decoration: none;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+
+	svg {
+		width: 1.24em;
+		height: 1.24em;
+	}
+
+	@media (max-width: 42rem) {
+		ul {
+			justify-content: center;
+			column-gap: 0.9em;
+			font-size: clamp(0.85rem, 3.5vw, 0.96rem);
+		}
+	}
+
+	@media (max-width: 23rem) {
+		a {
+			width: 2.75rem;
+			height: 2.75rem;
+			font-size: 1.15rem;
+		}
+
+		span {
+			display: none;
+		}
+	}
+</style>

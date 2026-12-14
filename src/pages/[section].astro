@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { sections } from '../site';
+
+export function getStaticPaths() {
+	return sections.map(({ slug, title }) => ({
+		params: { section: slug },
+		props: { title },
+	}));
+}
+
+const { title } = Astro.props;
+---
+
+<SiteLayout title={title}>
+	<div class="prose">
+		<h1>{title}</h1>
+		<p>This page is in progress.</p>
+	</div>
+</SiteLayout>
