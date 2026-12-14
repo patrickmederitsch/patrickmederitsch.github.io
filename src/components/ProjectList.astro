@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import ProjectMeta from './ProjectMeta.astro';
+
+interface Props {
+	projects: CollectionEntry<'projects'>[];
+	heading?: 'h2' | 'h3';
+}
+
+const { projects, heading: Heading = 'h2' } = Astro.props;
+---
+
+<ul class="entries">
+	{projects.map(({ id, data }) => (
+		<li>
+			<div>
+				<Heading><a href={`/projects/${id}/`}>{data.title}</a></Heading>
+				<p>{data.description}</p>
+				<ProjectMeta data={data} />
+			</div>
+			{data.preview && <Image src={data.preview} alt={data.previewAlt} width={320} />}
+		</li>
+	))}
+</ul>
+
+<style>
+	.entries {
+		margin-top: 2rem;
+	}
+
+	li {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1.5rem;
+	}
+
+	h2 {
+		font-size: clamp(1.45rem, 3vw, 1.7rem);
+	}
+
+	li :global(img) {
+		width: 22%;
+		flex-shrink: 0;
+		height: auto;
+		max-height: 12rem;
+		object-fit: contain;
+		object-position: left top;
+	}
+
+	@media (max-width: 36rem) {
+		li {
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		li :global(img) {
+			width: min(100%, 20rem);
+		}
+	}
+</style>

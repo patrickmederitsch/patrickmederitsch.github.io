@@ -1,0 +1,17 @@
+---
+import PublicationList from '../components/PublicationList.astro';
+import { publications } from '../data/publications';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { profile } from '../site';
+
+const scholar = profile.socials.find(({ name }) => name === 'Google Scholar');
+---
+
+<SiteLayout title="Publications">
+	<div class="prose">
+		<h1>Publications</h1>
+		{publications.length === 0 && <p>No publications are listed here yet.</p>}
+		{scholar && <p>View my profile on <a href={scholar.url}>{scholar.name}</a>.</p>}
+		<PublicationList publications={publications} />
+	</div>
+</SiteLayout>

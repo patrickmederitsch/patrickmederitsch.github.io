@@ -1,0 +1,41 @@
+---
+import { directions, motivation, question } from '../data/research';
+import SiteLayout from '../layouts/SiteLayout.astro';
+---
+
+<SiteLayout title="Research" description={question}>
+	<div class="prose">
+		<h1>Research</h1>
+		<p class="question"><strong>{question}</strong></p>
+		<p>{motivation}</p>
+		<h2>Research interests</h2>
+		<ol>
+			{directions.map(({ title, text }) => (
+				<li>
+					<h3>{title}</h3>
+					<p>{text}</p>
+				</li>
+			))}
+		</ol>
+	</div>
+</SiteLayout>
+
+<style>
+	ol {
+		padding-inline-start: 1.65em;
+	}
+
+	li::marker {
+		color: var(--accent);
+		font-family: var(--serif);
+		font-size: 1.2em;
+	}
+
+	li + li {
+		margin-top: 1.5em;
+	}
+
+	li p {
+		margin: 0.3em 0 0;
+	}
+</style>

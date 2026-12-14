@@ -1,8 +1,15 @@
 ---
 import Portrait from '../components/Portrait.astro';
+import ProjectList from '../components/ProjectList.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import { publishedProjects } from '../data/projects';
+import { question } from '../data/research';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { profile } from '../site';
+
+const selectedWork = (await publishedProjects())
+	.filter(({ data }) => data.featured)
+	.slice(0, 3);
 ---
 
 <SiteLayout description={`${profile.name}, ${profile.title} at ${profile.institution.name} in ${profile.location}. I study how experience shapes the capabilities of learning systems.`}>
@@ -33,15 +40,18 @@ import { profile } from '../site';
 			I am fascinated by the emergence of intelligence and how experience shapes the
 			capabilities of learning systems. The fundamental question driving my research interests is:
 		</p>
-		<p class="question">
-			<strong>What experiences must an artificial learning system undergo to develop
-				general intelligence and an understanding of human values?</strong>
-		</p>
+		<p class="question"><strong>{question}</strong></p>
 		<p>
 			I explore this question through computational experiments and the development of
 			learning systems, with a particular interest in foundation models, reinforcement learning,
 			embodied intelligence and continual learning.
 		</p>
+		{selectedWork.length > 0 && (
+			<section aria-labelledby="selected-work">
+				<h2 id="selected-work">Selected Work</h2>
+				<ProjectList projects={selectedWork} heading="h3" />
+			</section>
+		)}
 	</div>
 </SiteLayout>
 
@@ -85,14 +95,8 @@ import { profile } from '../site';
 		height: 1.1em;
 	}
 
-	.question {
-		color: var(--ink);
-		border-inline-start: 3px solid var(--accent);
-		margin-block: 1.25em;
-		padding-inline-start: 1em;
-		font: clamp(1.3rem, 3vw, 1.55rem)/1.45 var(--serif);
-		letter-spacing: -0.01em;
-		text-wrap: balance;
+	section {
+		margin-top: 3rem;
 	}
 
 	@media (max-width: 42rem) {

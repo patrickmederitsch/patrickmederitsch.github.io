@@ -5,7 +5,7 @@ export const profile = {
 	location: 'Vienna, Austria',
 	institution: { name: 'TU Wien', url: 'https://www.tuwien.at/en/' },
 	// Set this to a public image path, e.g. '/portrait.jpg', when a portrait is available.
-	portrait: '',
+	portrait: '/images/profile.webp',
 	socials: [
 		{ name: 'GitHub', url: 'https://github.com/patrickmederitsch' },
 		{ name: 'LinkedIn', url: 'https://www.linkedin.com/in/patrick-mederitsch-8b50b4250/' },

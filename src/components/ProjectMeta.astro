@@ -1,0 +1,21 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	data: CollectionEntry<'projects'>['data'];
+}
+
+const { date, status, topics, githubUrl, publicationUrl } = Astro.props.data;
+const formattedDate = date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<p class="meta">
+	<time datetime={date.toISOString().slice(0, 10)}>{formattedDate}</time> · {status}
+	{topics.length > 0 && ` · ${topics.join(', ')}`}
+</p>
+{(githubUrl || publicationUrl) && (
+	<p class="resources">
+		{githubUrl && <a href={githubUrl}>GitHub</a>}
+		{publicationUrl && <a href={publicationUrl}>Publication</a>}
+	</p>
+)}

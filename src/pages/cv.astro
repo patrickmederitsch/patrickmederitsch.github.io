@@ -1,0 +1,55 @@
+---
+import { cv } from '../data/cv';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { profile } from '../site';
+
+const sections = [
+	{ title: 'Professional experience', entries: cv.experience },
+	{ title: 'Education', entries: cv.education },
+	{ title: 'Research experience', entries: cv.research },
+	{ title: 'Selected achievements', entries: cv.achievements },
+];
+---
+
+<SiteLayout title="CV">
+	<div class="prose">
+		<h1>Curriculum vitae</h1>
+		<p>{profile.name} · {profile.location}</p>
+		{cv.pdf && <p><a href={cv.pdf} download>Download CV (PDF)</a></p>}
+		{sections.filter(({ entries }) => entries.length > 0).map(({ title, entries }) => (
+			<section>
+				<h2>{title}</h2>
+				<ul class="entries">
+					{entries.map((entry) => (
+						<li>
+							<header>
+								<h3>{entry.title}</h3>
+								{entry.period && <span class="meta">{entry.period}</span>}
+							</header>
+							{entry.organization && <p>{entry.organization}</p>}
+							{entry.description && <p>{entry.description}</p>}
+						</li>
+					))}
+				</ul>
+			</section>
+		))}
+	</div>
+</SiteLayout>
+
+<style>
+	section {
+		margin-top: 2.5rem;
+	}
+
+	h2 {
+		margin-bottom: 1rem;
+	}
+
+	header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+	}
+</style>

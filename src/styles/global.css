@@ -48,6 +48,7 @@ a:hover {
 	font-size: clamp(1.05rem, 2.2vw, 1.15rem);
 	line-height: 1.75;
 	text-wrap: pretty;
+	overflow-wrap: anywhere;
 }
 
 .prose > * {
@@ -66,4 +67,70 @@ a:hover {
 .prose pre {
 	overflow-x: auto;
 	padding: 1em;
+}
+
+.prose .question {
+	color: var(--ink);
+	border-inline-start: 3px solid var(--accent);
+	margin-block: 1.25em;
+	padding-inline-start: 1em;
+	font: clamp(1.3rem, 3vw, 1.55rem)/1.45 var(--serif);
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+h2, h3 {
+	margin: 0;
+	color: var(--ink);
+	font-family: var(--serif);
+	text-wrap: balance;
+}
+
+h2 {
+	font-size: clamp(1.65rem, 3.5vw, 2rem);
+	font-weight: 500;
+	line-height: 1.25;
+	letter-spacing: -0.02em;
+}
+
+h3 {
+	font-size: 1.3rem;
+	line-height: 1.45;
+	font-weight: 600;
+}
+
+.prose > h2 {
+	margin-top: 1.5em;
+}
+
+.prose > :is(h2, h3) + * {
+	margin-top: 0.65em;
+}
+
+.meta {
+	color: var(--muted);
+	font-size: 0.95rem;
+	line-height: 1.6;
+}
+
+.entries {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.entries > li {
+	padding-block: 1.4rem;
+	border-top: 1px solid var(--rule);
+}
+
+.entries p {
+	margin: 0.4rem 0 0;
+}
+
+.resources {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.25rem;
+	overflow-wrap: anywhere;
 }

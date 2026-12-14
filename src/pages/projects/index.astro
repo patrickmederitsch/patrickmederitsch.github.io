@@ -1,0 +1,16 @@
+---
+import ProjectList from '../../components/ProjectList.astro';
+import { publishedProjects } from '../../data/projects';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+
+const projects = await publishedProjects();
+---
+
+<SiteLayout title="Projects">
+	<div class="prose">
+		<h1>Projects</h1>
+		{projects.length > 0
+			? <ProjectList projects={projects} />
+			: <p>No projects are listed here yet.</p>}
+	</div>
+</SiteLayout>

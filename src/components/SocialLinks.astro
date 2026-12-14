@@ -16,7 +16,7 @@ const icons = {
 				<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
 					<path d={icons[name]} />
 				</svg>
-				{name !== 'X' && <span>{name}</span>}
+				<span>{name}</span>
 			</a>
 		</li>
 	))}
@@ -59,6 +59,16 @@ const icons = {
 			justify-content: center;
 			column-gap: 0.9em;
 			font-size: clamp(0.85rem, 3.5vw, 0.96rem);
+		}
+	}
+
+	@media (23rem < width <= 24rem) {
+		ul {
+			column-gap: 0.65em;
+		}
+
+		a {
+			gap: 0.3em;
 		}
 	}
 
