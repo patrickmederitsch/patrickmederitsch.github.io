@@ -1,21 +1,30 @@
 ---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import { cv } from '../data/cv';
+import { publishedProjects } from '../data/projects';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { profile } from '../site';
 
+const pdf = cv.pdf && statSync(join('public', cv.pdf), { throwIfNoEntry: false });
+const projects = new Map((await publishedProjects()).map(project => [project.id, project.data.title]));
 const sections = [
 	{ title: 'Professional experience', entries: cv.experience },
 	{ title: 'Education', entries: cv.education },
-	{ title: 'Research experience', entries: cv.research },
+	{ title: 'Additional Research Collaboration', entries: cv.research },
 	{ title: 'Selected achievements', entries: cv.achievements },
 ];
+const expertise = cv.technicalSkills.filter(({ skills }) => skills.length > 0);
 ---
 
 <SiteLayout title="CV" description={`Curriculum vitae of ${profile.name}, ${profile.title} at ${profile.institution.name} in ${profile.location}.`}>
 	<div class="prose">
 		<h1>Curriculum vitae</h1>
 		<p>{profile.name} · {profile.location}</p>
-		{cv.pdf && <p><a href={cv.pdf} download>Download CV (PDF)</a></p>}
+		<p class="resources">
+			{pdf && pdf.isFile() && pdf.size > 0 && <a href={cv.pdf} download>Download CV (PDF)</a>}
+			<a href="/publications/">View publications</a>
+		</p>
 		{sections.filter(({ entries }) => entries.length > 0).map(({ title, entries }) => (
 			<section>
 				<h2>{title}</h2>
@@ -26,17 +35,37 @@ const sections = [
 								<h3>{entry.title}</h3>
 								{entry.period && <span class="meta">{entry.period}</span>}
 							</header>
-							{entry.organization && <p>{entry.organization}</p>}
+							{entry.organization && <p class="organization">{entry.organization}</p>}
 							{entry.description && <p>{entry.description}</p>}
+							{entry.projectId && projects.has(entry.projectId) && (
+								<p><a href={`/projects/${entry.projectId}/`}>{projects.get(entry.projectId)}</a></p>
+							)}
 						</li>
 					))}
 				</ul>
 			</section>
 		))}
+		{expertise.length > 0 && (
+			<section>
+				<h2>Technical expertise</h2>
+				<dl>
+					{expertise.map(({ category, skills }) => (
+						<div>
+							<dt>{category}</dt>
+							<dd>{skills.join(', ')}</dd>
+						</div>
+					))}
+				</dl>
+			</section>
+		)}
 	</div>
 </SiteLayout>
 
 <style>
+	a[download] {
+		font-weight: 600;
+	}
+
 	section {
 		margin-top: 2.5rem;
 	}
@@ -47,9 +76,35 @@ const sections = [
 
 	header {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 0.25rem 1rem;
+	}
+
+	.meta {
+		flex-shrink: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.organization, dt {
+		font-size: 1rem;
+		font-weight: 500;
+		color: var(--ink);
+	}
+
+	dl, dd {
+		margin: 0;
+	}
+
+	dl > div {
+		border-top: 1px solid var(--rule);
+		padding-block: 0.9rem;
+	}
+
+	@media (max-width: 42rem) {
+		header {
+			flex-direction: column;
+			align-items: flex-start;
+		}
 	}
 </style>

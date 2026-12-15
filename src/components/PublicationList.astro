@@ -1,12 +1,20 @@
 ---
 import type { Publication } from '../data/publications';
+import { profile } from '../site';
 
 interface Props {
 	publications: Publication[];
 }
 
 const { publications } = Astro.props;
-const byYear = Map.groupBy(publications, ({ year }) => year);
+const entries = publications.map(publication => ({
+	title: publication.title,
+	authors: publication.authors,
+	venues: 'venues' in publication
+		? publication.venues.toSorted((a, b) => b.year - a.year)
+		: [publication],
+}));
+const byYear = Map.groupBy(entries, ({ venues }) => venues[0].year);
 const years = [...byYear.keys()].sort((a, b) => b - a);
 ---
 
@@ -14,16 +22,35 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
 	<section>
 		<h2>{year}</h2>
 		<ul class="entries">
-			{byYear.get(year)?.map(({ title, authors, venue, type, doi, paperUrl, codeUrl }) => (
+			{byYear.get(year)?.map(({ title, authors, venues }) => (
 				<li>
 					<h3>{title}</h3>
-					<p>{authors.join(', ')}</p>
-					<p class="meta"><cite>{venue}</cite> · {type}</p>
-					<p class="resources">
-						<a href={`https://doi.org/${doi}`}>DOI {doi}</a>
-						{paperUrl && <a href={paperUrl}>Paper</a>}
-						{codeUrl && <a href={codeUrl}>Code</a>}
+					<p>
+						{authors.map((author, index) => (
+							<>{index > 0 && ', '}{author === profile.name ? <strong>{author}</strong> : author}</>
+						))}
 					</p>
+					{venues.map(({ venue, year, type, authorNote, doi, paperUrl, paperLabel, pdfUrl, codeUrl, bibtex }) => (
+						<div class="venue">
+							<p class="meta">
+								<cite title={authorNote}>{venue}</cite>{venues.length > 1 && ` ${year}`} · {type}
+							</p>
+							{(doi || paperUrl || pdfUrl || codeUrl) && (
+								<p class="resources">
+									{doi && <a href={`https://doi.org/${doi}`}>DOI</a>}
+									{paperUrl && <a href={paperUrl}>{paperLabel?.trim() || 'Paper'}</a>}
+									{pdfUrl && <a href={pdfUrl}>PDF</a>}
+									{codeUrl && <a href={codeUrl}>Code</a>}
+								</p>
+							)}
+							{bibtex?.trim() && (
+								<details>
+									<summary>BibTeX</summary>
+									<pre><code>{bibtex}</code></pre>
+								</details>
+							)}
+						</div>
+					))}
 				</li>
 			))}
 		</ul>
@@ -37,5 +64,26 @@ const years = [...byYear.keys()].sort((a, b) => b - a);
 
 	h2 {
 		margin-bottom: 1rem;
+	}
+
+	.venue + .venue {
+		margin-top: 1rem;
+	}
+
+	details {
+		margin-top: 0.4rem;
+	}
+
+	summary {
+		width: fit-content;
+		color: var(--accent);
+		cursor: pointer;
+	}
+
+	pre {
+		margin: 0.5rem 0 0;
+		border-left: 2px solid var(--rule);
+		font-size: 0.9rem;
+		white-space: pre-wrap;
 	}
 </style>

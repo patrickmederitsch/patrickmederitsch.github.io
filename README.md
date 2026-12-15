@@ -183,12 +183,26 @@ Keep project images alongside the Markdown file. Reference them with `![Descript
 
 ## Publications
 
-Add one object per verified work to the `publications` array in `src/data/publications.ts`. Use a string for `title`, an ordered array of names for `authors`, a number for `year`, the conference or journal name for `venue`, and the publication category for `type`. Enter `doi` as the identifier without the resolver URL. Omit `paperUrl` or `codeUrl` when unavailable.
+Add one object per verified work to the `publications` array in `src/data/publications.ts`. Use a string for `title`, an ordered array of names for `authors`, a number for `year`, the conference or journal name for `venue`, and the publication category for `type`. Names matching `profile.name` appear in bold.
+
+For a work presented at multiple venues, keep one `title` and `authors` list. Put `venue`, `year`, `type` and any links or citation inside each item of a nonempty `venues` array. The list sorts venues newest first and groups the work under its latest year. An optional `authorNote` on a venue records a difference in author credits. See “The Turing Game” for an example.
+
+All links and citations are optional. Omit fields when the information is unavailable.
+
+| Field | Usage |
+| --- | --- |
+| `doi` | Enter the identifier without the resolver URL. |
+| `paperUrl`, `paperLabel` | The link defaults to “Paper”. Set a custom label such as “Proceedings”, “Thesis” or “Poster”. |
+| `pdfUrl` | Link directly to a PDF. For files in `public/publications/`, use a path starting with `/publications/`. |
+| `codeUrl` | Link to the code repository. |
+| `bibtex` | Supply the verified citation as a string. Use a multiline template literal to preserve line breaks. Readers can expand “BibTeX” to view and select the text. |
 
 The list groups entries by year, newest first, preserving the supplied order within each year. Google Scholar uses the link in `src/site.ts`.
 
 ## CV
 
-Edit `src/data/cv.ts`. Add entries to `experience`, `education`, `research` or `achievements` in display order. Each entry requires a `title` and optionally accepts `organization`, `period` and `description` as text. Leave unknown dates out. Empty sections are hidden.
+Edit `src/data/cv.ts`. Add entries to `experience`, `education`, `research` or `achievements` in display order. Keep professional roles in descending order of start date. Each entry requires a `title` and optionally accepts `organization`, `period` and `description` as text. Leave unknown dates out. Empty sections are hidden.
 
-For a downloadable CV, place a public copy without private contact details at `public/cv.pdf` and add `pdf: '/cv.pdf',` to the `cv` object. Remove both the field and the file to withdraw the download.
+Set an entry's optional `projectId` to the project path between `/projects/` and the trailing slash. The CV uses the project's title as the link text and skips missing or draft projects. Edit `technicalSkills` to add or change a `category` and its list of `skills`.
+
+Keep private originals in the local, Git-ignored `private/` directory. Only put a public PDF in `public/documents/` after removing private contact details, including embedded links. Set `cv.pdf` to its root-relative URL. The download link appears when the file exists and is nonempty. To withdraw it, remove both the field and the public file.
