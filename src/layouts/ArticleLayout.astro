@@ -19,7 +19,6 @@ interface Props {
 const { post, headings, previous, next } = Astro.props;
 const { title, date, updated, tags, draft, cover, coverAlt } = post.data;
 const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
-const hasCode = /^\s*(```|~~~|<pre\b)/m.test(post.body ?? '');
 ---
 
 <SiteLayout article={post.data}>
@@ -52,7 +51,7 @@ const hasCode = /^\s*(```|~~~|<pre\b)/m.test(post.body ?? '');
 		<div class="prose technical">
 			<slot />
 		</div>
-		{hasCode && <CodeCopy />}
+		<CodeCopy body={post.body} />
 	</article>
 
 	{(previous || next) && (

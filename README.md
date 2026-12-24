@@ -20,7 +20,7 @@ Use Node.js 24 to match GitHub Actions. The minimum version is 22.23.4. From the
 
 The [deployment workflow](.github/workflows/deploy.yml) runs on pushes to `main` and on manual requests. It follows [Astro's GitHub Pages guide](https://docs.astro.build/en/guides/deploy/github/) with separate steps for a clean install from `package-lock.json` and validation. To reproduce the build locally, run `npm ci`, `npm run check` and `npm run build` in order.
 
-The `build` job checks that the homepage, 404 page, robots file, RSS feed and sitemap files exist and contain data. It uploads only `dist/` as the Pages artifact. The `deploy` job runs after a successful build and upload. Only this job receives Pages and identity token write permissions. It publishes the artifact through the `github-pages` environment. Runs share a concurrency group so an active deployment can finish before the next run starts.
+The `build` job checks that the homepage, 404 page, robots file and sitemap files exist and contain data. It also checks the RSS feed whenever the blog is built. It uploads only `dist/` as the Pages artifact. The `deploy` job runs after a successful build and upload. Only this job receives Pages and identity token write permissions. It publishes the artifact through the `github-pages` environment. Runs share a concurrency group so an active deployment can finish before the next run starts.
 
 ### Enable Pages and publish the first build
 
@@ -28,7 +28,7 @@ The `build` job checks that the homepage, 404 page, robots file, RSS feed and si
 2. Review and push the workflow, `package.json`, `package-lock.json` and README changes to `main` when ready. If the workflow is already on `main`, start a manual run.
 3. Open [Actions → Deploy to GitHub Pages](https://github.com/patrickmederitsch/patrickmederitsch.github.io/actions/workflows/deploy.yml). After both jobs succeed, follow the deployment URL and check [patrickmederitsch.github.io](https://patrickmederitsch.github.io/).
 
-This personal site uses the domain root. Keep Astro's default base path `/` and static output directory `dist/`. Navigation and page assets use root-relative paths. The canonical URLs, social metadata, feed discovery, RSS links and sitemap references use `https://patrickmederitsch.com` by design. Until that domain is connected, inspect the files directly on the initial host at `/rss.xml`, `/sitemap-index.xml` and `/robots.txt`. External services following the canonical domain may be unable to fetch them during this period.
+This personal site uses the domain root. Keep Astro's default base path `/` and static output directory `dist/`. Navigation and page assets use root-relative paths. The canonical URLs, social metadata, feed discovery, RSS links and sitemap references use `https://patrickmederitsch.com` by design. Until that domain is connected, inspect the files directly on the initial host at `/sitemap-index.xml`, `/robots.txt` and, when the blog is enabled, `/rss.xml`. External services following the canonical domain may be unable to fetch them during this period.
 
 ### Manual runs and logs
 
@@ -41,7 +41,7 @@ Once the workflow is on the default branch, open **Actions → Deploy to GitHub 
 | No run or manual button | Check that the workflow is on the default branch and Actions is enabled. Automatic runs require a push to `main`. [Manual runs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) require write access. |
 | `npm ci` fails | Check the first npm error. If dependencies changed, run `npm install` locally with Node.js 24, review both package files and repeat `npm ci`. |
 | Check or build fails | Reproduce the failing command locally. Check the reported file, frontmatter, date formats and exact capitalization of image paths on Linux. A failed build skips deployment. |
-| Missing output | Check that Astro still emits static files in `dist/` and that the RSS route and sitemap integration are enabled. |
+| Missing output | Check that Astro still emits static files in `dist/` and that the sitemap integration is enabled. If the blog is enabled, check the RSS route too. |
 | Deployment denied or waiting | Verify the Pages source, the workflow's `pages: write` and `id-token: write` permissions and any approval or branch rules on the `github-pages` environment. |
 | Site or assets return 404 | Check the deployed commit and URL in the run summary. Open the domain root without a repository prefix. Confirm `dist/index.html` and `dist/_astro/` exist after building. |
 
@@ -78,10 +78,14 @@ The default 1200 × 630 PNG includes the portrait, name, role, location and doma
 ### Check a production build
 
 1. Run `npm run build` and `npm run preview -- --background`. Open the printed address. Inspect page source for the canonical URL, preview image, description and structured data.
-2. Visit `/robots.txt`, `/sitemap-index.xml`, `/sitemap-0.xml` and `/rss.xml`. Astro's sitemap integration lists public pages. The feed contains published blog posts only and can be empty. Check that drafts are absent from both and that an unknown path serves the custom `404.html` with a working home link.
+2. Visit `/robots.txt`, `/sitemap-index.xml` and `/sitemap-0.xml`. When the blog is enabled, check `/rss.xml` as well. The sitemap and feed exclude drafts. Check that an unknown path serves the custom `404.html` with a working home link.
 3. Check small and large screens. Use Tab and Enter to test the skip link and navigation. Check focus indicators and try scrolling wide tables and equations with the arrow keys. Test any interactive examples with a keyboard and respect reduced-motion preferences when adding motion.
 
 ## Blog
+
+Set `features.blog` in `src/site.ts` to `true` and rebuild to enable the blog in production. Setting it to `false` hides the navigation item and Recent Writing, removes RSS discovery and excludes the feed, article, overview and tag routes from the build and sitemap. Avoid linking to these routes from public content while the blog is disabled.
+
+The development server always enables the blog. Use `npm run dev -- --background` to write and preview articles. The preview server serves the last production build and respects the flag.
 
 ### Create and preview an article
 
@@ -107,7 +111,7 @@ Run `npm run dev -- --background` and append `/blog/my-article/` to the printed 
 
 ### Publish and organize
 
-Replace the example date, set `draft: false`, run `npm run build`, then use `npm run preview -- --background` to review the static site. This only builds a local copy. No manual index, homepage or feed edits are needed.
+With `features.blog` enabled, replace the example date, set `draft: false`, run `npm run build`, then use `npm run preview -- --background` to review the static site. This only builds a local copy. No manual index, homepage or feed edits are needed.
 
 | Field | How to use it |
 | --- | --- |
@@ -116,7 +120,7 @@ Replace the example date, set `draft: false`, run `npm run build`, then use `npm
 | `tags` | Optional list of topics. Use consistent spelling. Each topic gets a static filter page, e.g. `/blog/tags/machine-learning/`. |
 | `cover`, `coverAlt` | Optional image relative to the article, e.g. `./cover.webp`, and its text alternative. |
 | `featured` | Defaults to `false`. Marks a post as featured in the blog list without changing chronological order. |
-| `draft` | Set to `true` while writing. Omitting it makes the article public in the next build, even with a future date. |
+| `draft` | Set to `true` while writing. Omitting it publishes the article on the next blog-enabled build, even with a future date. |
 
 The three newest published articles appear under Recent Writing. The feed at `/rss.xml` includes all published summaries and canonical links. Keep draft assets next to their source files. Anything in `public/` is always copied, and draft status does not hide files in a public Git repository.
 
@@ -161,25 +165,54 @@ The softmax demonstration accepts at least two finite logits and a temperature f
 
 ## Projects
 
-1. Copy `src/content/projects/template.md` to `src/content/projects/my-project/index.md`. This creates the URL `/projects/my-project/` once published. Use a unique lowercase folder name with hyphens. A single file such as `my-project.md` also works.
-2. Replace the template metadata and text. Keep `draft: true` while writing. Keep the original template as a draft.
-3. Set `draft: false` on the copy to preview the page locally or include it in a build. Restore `true` after previewing unfinished work. Both the development server and the production build hide drafts. Drafts must still have valid metadata and Markdown.
+### Create and preview
 
-The collection schema lives in `src/content.config.ts`.
+1. Create `src/content/projects/my-project.md` or `src/content/projects/my-project/index.mdx`. Use a unique lowercase slug with hyphens. Both Markdown and MDX support single files and folders.
+2. Start with a `title` and `draft: true` in the frontmatter. The layout supplies the page title. Add any relevant `##` sections in any order and remove unused headings. No body sections are required.
+3. Run `npm run dev -- --background` and open `/projects/my-project/` on the printed server address. Drafts are available by direct URL only. They stay out of listings, Selected Work, CV links, the sitemap and production output.
 
-| Field | Value |
+See `action-field-learning.md` for a published example with linked thesis figures. The remaining drafts are available locally at `/projects/the-turing-game/` and `/projects/llm-from-scratch/`. The generic `template.md` is also available to copy. Replace its example metadata and keep the original as a draft.
+
+### Metadata and publishing
+
+The schema in `src/content.config.ts` checks the following frontmatter fields.
+
+| Field | Usage |
 | --- | --- |
-| `title`, `description`, `status` | Required nonempty text. Use a short description and a concise development status. |
-| `date` | Required publication or development date in `YYYY-MM-DD` format |
-| `topics` | Optional list of research topics, such as `[Memory, Continual learning]` |
-| `preview`, `previewAlt` | Optional local thumbnail path such as `./preview.png` and its text alternative |
-| `githubUrl`, `publicationUrl` | Optional full HTTP or HTTPS links. Omit unused fields. |
-| `featured` | Defaults to `false`. Featured entries come first, then each group sorts newest first. The homepage shows the three newest published featured projects under Selected Work, using the same descriptions and optional thumbnails. It hides the section if none qualify. |
-| `draft` | Defaults to `false` if omitted. The template explicitly sets it to `true`. |
+| `title`, `description`, `status` | All three are required for publication. Only the title is required for a draft. |
+| `startYear`, `endYear` | Use four-digit numbers. Omit the end year if unknown or ongoing. It cannot precede the start year. |
+| `date` | Existing projects can keep a full development date in `YYYY-MM-DD` format instead of `startYear`. |
+| `affiliation`, `topics` | Optional institution name and list of research topics. |
+| `credits` | Optional attribution shown in place of the summary on the detail page. Listings and search previews still use the description. |
+| `preview`, `previewAlt` | Optional thumbnail path relative to the entry, such as `./preview.png`, and its text alternative. |
+| `githubUrl`, `publicationUrl` | Optional full HTTP or HTTPS links to the repository and publication. |
+| `pdfUrl`, `pdfLabel` | Optional full HTTP or HTTPS URL or a site path such as `/publications/filename.pdf` for a file in `public/publications/`. The link label defaults to “PDF”. |
+| `featured` | Defaults to `false`. Featured projects appear first. Within each group, projects sort newest first by date or start year. Selected Work shows up to three published featured projects automatically. |
+| `draft` | Set to `true` while writing. Omitting it defaults to `false`. |
 
-Write the body in Markdown. Start with `##` headings since the layout supplies the page title. Use Markdown tables for results and fenced code blocks with a language name for syntax highlighting. Use inline TeX such as `$x^2$` or place display math between lines containing only `$$`. Astro’s Sätteri parser and KaTeX produce MathML at build time.
+When ready, supply the description, status and start year or date. Set `draft: false`, run `npm run check` and `npm run build`, then use `npm run preview -- --background` to inspect the output. Resource links appear on the project page and in listings. Omit unavailable links.
 
-Keep project images alongside the Markdown file. Reference them with `![Description of the figure](./figure.png)`. For an HTML figure with a caption, use `<figure>`, `<img>` and `<figcaption>` with an already public image URL. Everything in `public/` is copied into every build, including unlinked files. Keep unpublished files out of that directory. Draft filtering does not make source files private in a public Git repository.
+### Figures and technical content
+
+Keep figures beside the entry. In Markdown use `![Description of the figure](./figure.png)`. For a captioned local image, use an MDX file with an import after the frontmatter.
+
+```mdx
+import { Image } from 'astro:assets';
+import figure from './figure.png';
+
+<figure>
+  <a href={figure.src}>
+    <Image src={figure} alt="Describe the information in the figure" />
+  </a>
+  <figcaption>Explain how to read the figure here.</figcaption>
+</figure>
+```
+
+For an expandable project figure, wrap the image in a link to the original file as shown above. In Markdown, use the same HTML structure with a public image path in both `href` and `src`. The link opens the original directly without JavaScript. With JavaScript, Enter opens the dialog, Left and Right switch figures, and Escape returns focus to the original link.
+
+Project pages share the article styles for figures, tables, highlighted code and equations. Use fenced code blocks with a language name, inline TeX such as `$x^2$` or display math between lines containing only `$$`. These features work independently of the blog flag.
+
+Everything in `public/` is copied into every build. Keep unpublished files out of that directory. Draft filtering does not make source files private in a public Git repository.
 
 ## Publications
 

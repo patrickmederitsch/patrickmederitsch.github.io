@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { profile } from '../site';
+import { blogEnabled, profile } from '../site';
 
 type Props =
 	| { title?: string; description: string; notFound?: boolean }
@@ -16,7 +16,7 @@ const notFound = 'notFound' in props && props.notFound;
 const noindex = notFound || article?.draft || project?.draft;
 const title = seo?.title ?? page.title;
 const pageTitle = title ? `${title} — ${profile.name}` : `${profile.name} — ${profile.title}`;
-const description = seo?.description ?? page.description;
+const description = seo?.description ?? page.description ?? page.title;
 const site = Astro.site!;
 const pathname = Astro.url.pathname.replace(/\/?$/, '/');
 const canonical = new URL(notFound ? '/404.html' : pathname, site);
@@ -71,7 +71,7 @@ const structuredData = {
 <meta name="author" content={profile.name} />
 {noindex && <meta name="robots" content="noindex" />}
 <link rel="canonical" href={canonical} />
-<link rel="alternate" type="application/rss+xml" title={`${profile.name} — Blog`} href={new URL('/rss.xml', site)} />
+{blogEnabled && <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Blog`} href={new URL('/rss.xml', site)} />}
 <link rel="sitemap" href="/sitemap-index.xml" />
 <meta property="og:type" content={article ? 'article' : 'website'} />
 <meta property="og:site_name" content={profile.name} />

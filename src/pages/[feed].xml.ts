@@ -1,7 +1,11 @@
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
 import { postUrl, publishedPosts } from '../data/blog';
-import { profile } from '../site';
+import { blogEnabled, profile } from '../site';
+
+export function getStaticPaths() {
+	return blogEnabled ? [{ params: { feed: 'rss' } }] : [];
+}
 
 export const GET: APIRoute = async ({ site }) => {
 	const posts = await publishedPosts();

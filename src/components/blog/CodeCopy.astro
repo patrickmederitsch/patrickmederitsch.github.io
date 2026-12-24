@@ -1,4 +1,12 @@
-<script is:inline type="module">
+---
+interface Props {
+	body?: string;
+}
+
+const hasCode = /^\s*(```|~~~|<pre\b)/m.test(Astro.props.body ?? '');
+---
+
+{hasCode && <script is:inline type="module">
 	for (const code of document.querySelectorAll('article pre > code')) {
 		const pre = code.parentElement;
 		const button = document.createElement('button');
@@ -24,4 +32,4 @@
 		});
 		pre.before(button);
 	}
-</script>
+</script>}

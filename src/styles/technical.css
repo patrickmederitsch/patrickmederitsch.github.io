@@ -26,6 +26,15 @@
 	margin-inline: auto;
 }
 
+.technical .thesis-figure a {
+	display: block;
+	max-width: 38rem;
+	margin-inline: auto;
+	background: white;
+	color-scheme: only light;
+	cursor: zoom-in;
+}
+
 .technical figcaption {
 	font-size: 0.95rem;
 	color: var(--muted);

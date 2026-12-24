@@ -1,8 +1,10 @@
 ---
 import BlogIndex from '../../../components/blog/BlogIndex.astro';
 import { publishedPosts, tagsFor, tagSlug } from '../../../data/blog';
+import { blogEnabled } from '../../../site';
 
 export async function getStaticPaths() {
+	if (!blogEnabled) return [];
 	return tagsFor(await publishedPosts()).map(tag => ({
 		params: { tag: tagSlug(tag) },
 		props: { tag },

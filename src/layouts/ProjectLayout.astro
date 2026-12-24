@@ -1,26 +1,38 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import CodeCopy from '../components/blog/CodeCopy.astro';
+import ProjectLightbox from '../components/ProjectLightbox.astro';
 import ProjectMeta from '../components/ProjectMeta.astro';
 import '../styles/technical.css';
 import SiteLayout from './SiteLayout.astro';
 
 interface Props {
-	data: CollectionEntry<'projects'>['data'];
+	project: CollectionEntry<'projects'>;
 }
 
-const { data } = Astro.props;
+const { project } = Astro.props;
+const { data } = project;
+// Keep the overview link, but don't repeat a paper cited in the project text.
+const headerData = data.publicationUrl && project.body?.includes(`](${data.publicationUrl})`)
+	? { ...data, publicationUrl: undefined }
+	: data;
 ---
 
 <SiteLayout project={data}>
 	<article class="prose technical">
 		<header>
 			<a href="/projects/">← All projects</a>
+			{data.draft && <strong class="meta">Draft preview</strong>}
 			<h1>{data.title}</h1>
-			<p>{data.description}</p>
-			<ProjectMeta data={data} />
+			{data.description && !data.credits && <p>{data.description}</p>}
+			<ProjectMeta data={headerData}>
+				{data.credits && <p class="meta">{data.credits}</p>}
+			</ProjectMeta>
 		</header>
 		<slot />
+		<CodeCopy body={project.body} />
 	</article>
+	<ProjectLightbox />
 </SiteLayout>
 
 <style>
@@ -32,6 +44,7 @@ const { data } = Astro.props;
 
 	header > a {
 		font-size: 1rem;
+		margin-right: 1.25rem;
 	}
 
 	h1 {

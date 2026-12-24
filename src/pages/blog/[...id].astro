@@ -1,15 +1,18 @@
 ---
-import type { MarkdownInstance, MDXInstance } from 'astro';
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
+import BlogIndex from '../../components/blog/BlogIndex.astro';
 import { publishedPosts } from '../../data/blog';
+import { renderEntry } from '../../data/render';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { blogEnabled } from '../../site';
 
 export async function getStaticPaths() {
+	if (!blogEnabled) return [];
 	const posts = await publishedPosts();
 	const drafts = import.meta.env.DEV
 		? await getCollection('blog', ({ data }) => data.draft)
 		: [];
-	return [...posts, ...drafts].map((post, index) => ({
+	const articles = [...posts, ...drafts].map((post, index) => ({
 		params: { id: post.id },
 		props: {
 			post,
@@ -17,22 +20,15 @@ export async function getStaticPaths() {
 			next: post.data.draft ? undefined : posts[index - 1],
 		},
 	}));
+	return [{ params: { id: undefined }, props: { post: undefined } }, ...articles];
 }
 
 const { post, previous, next } = Astro.props;
-
-// A simultaneous production build removes drafts from Astro's generated import map.
-// Load the local draft module directly so its preview survives the rebuild.
-type Preview = MarkdownInstance<typeof post.data> | MDXInstance<typeof post.data>;
-const previews = import.meta.env.DEV
-	? import.meta.glob<Preview>('/src/content/blog/**/*.{md,mdx}')
-	: {};
-const preview = post.data.draft ? await previews[`/${post.filePath}`]() : undefined;
-const { Content, headings } = preview
-	? { Content: preview.Content, headings: preview.getHeadings() }
-	: await render(post);
+const article = post && await renderEntry(post);
 ---
 
-<ArticleLayout post={post} headings={headings} previous={previous} next={next}>
-	<Content />
-</ArticleLayout>
+{post && article ? (
+	<ArticleLayout post={post} headings={article.headings} previous={previous} next={next}>
+		<article.Content />
+	</ArticleLayout>
+) : <BlogIndex />}

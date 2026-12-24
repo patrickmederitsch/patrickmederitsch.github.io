@@ -1,15 +1,20 @@
 import { defineCollection, type ImageFunction } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { blogEnabled } from './site';
 
 // Filtering page routes alone would still emit draft images and MDX imports.
-function contentFiles(name: string, pattern: string, previewDrafts = false): Loader {
-	const files = glob({ base: `./src/content/${name}`, pattern });
+function contentFiles(name: string, enabled = true): Loader {
+	const files = glob({ base: `./src/content/${name}`, pattern: '**/*.{md,mdx}' });
 	return {
 		name,
 		async load(context) {
+			if (!enabled) {
+				context.store.clear();
+				return;
+			}
 			await files.load(context);
-			if (previewDrafts) return;
+			if (import.meta.env.DEV) return;
 			for (const [id, entry] of context.store.entries()) {
 				if (entry.data.draft) context.store.delete(id);
 			}
@@ -29,7 +34,7 @@ function seoFields(image: ImageFunction) {
 const articleDate = z.union([z.date(), z.iso.date()]).pipe(z.coerce.date());
 
 const blog = defineCollection({
-	loader: contentFiles('blog', '**/*.{md,mdx}', import.meta.env.DEV),
+	loader: contentFiles('blog', blogEnabled),
 	schema: ({ image }) => z.object({
 		title: z.string().trim().min(1),
 		description: z.string().trim().min(1),
@@ -47,21 +52,34 @@ const blog = defineCollection({
 	}),
 });
 
+const year = z.int().min(1000).max(9999);
+
 const projects = defineCollection({
-	loader: contentFiles('projects', '**/*.md'),
+	loader: contentFiles('projects'),
 	schema: ({ image }) => z.object({
 		title: z.string().trim().min(1),
-		description: z.string().trim().min(1),
-		date: z.coerce.date(),
-		status: z.string().trim().min(1),
+		description: z.string().trim().min(1).optional(),
+		date: z.coerce.date().optional(),
+		startYear: year.optional(),
+		endYear: year.optional(),
+		status: z.string().trim().min(1).optional(),
+		affiliation: z.string().trim().min(1).optional(),
+		credits: z.string().trim().min(1).optional(),
 		topics: z.array(z.string()).default([]),
 		preview: image().optional(),
 		previewAlt: z.string().default(''),
 		githubUrl: z.httpUrl().optional(),
 		publicationUrl: z.httpUrl().optional(),
+		pdfUrl: z.union([z.httpUrl(), z.string().regex(/^\/(?!\/)\S+$/)]).optional(),
+		pdfLabel: z.string().trim().min(1).optional(),
 		featured: z.boolean().default(false),
 		draft: z.boolean().default(false),
 		seo: seoFields(image),
+	}).refine(data => data.draft || (data.description && data.status && (data.startYear || data.date)), {
+		message: 'Published projects require a description, status and startYear or date.',
+	}).refine(data => !data.endYear || (data.startYear && data.endYear >= data.startYear), {
+		message: 'An end year requires a start year and cannot precede it.',
+		path: ['endYear'],
 	}),
 });
 

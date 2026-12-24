@@ -7,12 +7,12 @@ import { publishedPosts } from '../data/blog';
 import { publishedProjects } from '../data/projects';
 import { question } from '../data/research';
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { profile } from '../site';
+import { blogEnabled, profile } from '../site';
 
 const selectedWork = (await publishedProjects())
 	.filter(({ data }) => data.featured)
 	.slice(0, 3);
-const recentWriting = (await publishedPosts()).slice(0, 3);
+const recentWriting = blogEnabled ? (await publishedPosts()).slice(0, 3) : [];
 ---
 
 <SiteLayout description={`${profile.name}, ${profile.title} at ${profile.institution.name} in ${profile.location}. I study how experience shapes the capabilities of learning systems.`}>

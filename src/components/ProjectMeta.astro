@@ -5,17 +5,31 @@ interface Props {
 	data: CollectionEntry<'projects'>['data'];
 }
 
-const { date, status, topics, githubUrl, publicationUrl } = Astro.props.data;
-const formattedDate = date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+const { startYear, endYear, date, status, affiliation, topics, githubUrl, publicationUrl, pdfUrl, pdfLabel } = Astro.props.data;
+const details = [status, affiliation].filter(Boolean).join(' · ');
 ---
 
-<p class="meta">
-	<time datetime={date.toISOString().slice(0, 10)}>{formattedDate}</time> · {status}
-	{topics.length > 0 && ` · ${topics.join(', ')}`}
-</p>
-{(githubUrl || publicationUrl) && (
+{(startYear || date || details || topics.length > 0) && (
+	<p class="meta">
+		{details}{details && (startYear || date) && ' · '}
+		{startYear ? (
+			<>
+				<time datetime={String(startYear)}>{startYear}</time>
+				{endYear && endYear !== startYear && <>–<time datetime={String(endYear)}>{endYear}</time></>}
+			</>
+		) : date && (
+			<time datetime={date.toISOString().slice(0, 10)}>
+				{date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+			</time>
+		)}
+		{(details || startYear || date) && topics.length > 0 && ' · '}{topics.join(', ')}
+	</p>
+)}
+<slot />
+{(githubUrl || publicationUrl || pdfUrl) && (
 	<p class="resources">
 		{githubUrl && <a href={githubUrl}>GitHub</a>}
 		{publicationUrl && <a href={publicationUrl}>Publication</a>}
+		{pdfUrl && <a href={pdfUrl}>{pdfLabel ?? 'PDF'}</a>}
 	</p>
 )}

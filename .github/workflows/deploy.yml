@@ -35,7 +35,11 @@ jobs:
 
       - name: Verify Pages output
         run: |
-          for file in index.html 404.html robots.txt rss.xml sitemap-index.xml sitemap-0.xml; do
+          files=(index.html 404.html robots.txt sitemap-index.xml sitemap-0.xml)
+          if [[ -f dist/blog/index.html ]]; then
+            files+=(rss.xml)
+          fi
+          for file in "${files[@]}"; do
             test -s "dist/$file" || { echo "::error::Missing or empty dist/$file"; exit 1; }
           done
 

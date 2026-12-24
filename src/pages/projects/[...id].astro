@@ -1,10 +1,11 @@
 ---
-import { render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { publishedProjects } from '../../data/projects';
+import { renderEntry } from '../../data/render';
 import ProjectLayout from '../../layouts/ProjectLayout.astro';
 
 export async function getStaticPaths() {
-	const projects = await publishedProjects();
+	const projects = import.meta.env.DEV ? await getCollection('projects') : await publishedProjects();
 	return projects.map((project) => ({
 		params: { id: project.id },
 		props: { project },
@@ -12,9 +13,9 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
+const { Content } = await renderEntry(project);
 ---
 
-<ProjectLayout data={project.data}>
+<ProjectLayout project={project}>
 	<Content />
 </ProjectLayout>

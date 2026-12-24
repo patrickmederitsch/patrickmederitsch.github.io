@@ -1,6 +1,12 @@
 import type { ImageMetadata } from 'astro';
 import portrait from './assets/profile.webp';
 
+export const features = {
+	blog: false,
+};
+
+export const blogEnabled = import.meta.env.DEV || features.blog;
+
 export const profile = {
 	name: 'Patrick Mederitsch',
 	initials: 'PM',
@@ -21,6 +27,6 @@ export const sections = [
 	{ slug: 'research', title: 'Research' },
 	{ slug: 'projects', title: 'Projects' },
 	{ slug: 'publications', title: 'Publications' },
-	{ slug: 'blog', title: 'Blog' },
+	...(blogEnabled ? [{ slug: 'blog', title: 'Blog' }] : []),
 	{ slug: 'cv', title: 'CV' },
 ] as const;
