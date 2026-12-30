@@ -80,6 +80,13 @@ How far could we get if we continued in this fashion?
 
 In [*Five Breakthroughs*](https://doi.org/10.3389/fnana.2021.693346), Max Bennett proposes a way of organizing a selection of changes in the evolutionary history of the human brain around the new behaviors they may have enabled.
 
+<figure>
+  <a href="/images/blog/phylogenetic-refinement.webp" aria-label="Open the evolution illustration at full size" style="display: block;">
+    <img src="/images/blog/phylogenetic-refinement.webp" alt="From left to right, a worm, a fish, a mouse, a chimpanzee and a human in profile are followed by a teal diagram of an artificial neural network." width="2161" height="728" loading="lazy" decoding="async">
+  </a>
+  <figcaption>An artistic interpretation of the evolution of behavioral capabilities, inspired by Bennett (2021).</figcaption>
+</figure>
+
 1.  **Steering.** An animal can direct its movement towards favorable conditions and away from unfavorable ones.
 2.  **Reinforcing.** Experience can change which stimuli the animal approaches and which actions it repeats.
 3.  **Simulating.** The animal can consider the possible consequences of an action before performing it.
