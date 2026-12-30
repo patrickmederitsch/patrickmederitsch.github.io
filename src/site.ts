@@ -2,7 +2,7 @@ import type { ImageMetadata } from 'astro';
 import portrait from './assets/profile.webp';
 
 export const features = {
-	blog: false,
+	blog: true,
 };
 
 export const blogEnabled = import.meta.env.DEV || features.blog;

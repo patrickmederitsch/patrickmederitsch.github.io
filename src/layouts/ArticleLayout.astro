@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { post, headings, previous, next } = Astro.props;
-const { title, date, updated, tags, draft, cover, coverAlt } = post.data;
+const { title, date, updated, bylineNote, tags, draft, cover, coverAlt } = post.data;
 const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 ---
 
@@ -32,6 +32,7 @@ const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 				{updated && <> · Updated <DateLabel date={updated} /></>}
 				{' · '}<span>{readingTime(post)}</span>
 			</p>
+			{bylineNote && <p class="meta"><em>{bylineNote}</em></p>}
 			{!draft && <Tags tags={tags} />}
 			{draft && tags.length > 0 && <p class="meta">{tags.join(' · ')}</p>}
 			{cover && <Image src={cover} alt={coverAlt} loading="eager" />}

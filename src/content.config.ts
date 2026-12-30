@@ -40,6 +40,7 @@ const blog = defineCollection({
 		description: z.string().trim().min(1),
 		date: articleDate,
 		updated: articleDate.optional(),
+		bylineNote: z.string().trim().min(1).optional(),
 		tags: z.array(z.string().trim().min(1)).default([]),
 		cover: image().optional(),
 		coverAlt: z.string().default(''),
