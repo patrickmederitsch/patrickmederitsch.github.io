@@ -69,7 +69,9 @@ seo:
   imageAlt: "Describe the contents of the preview image"
 ```
 
-The layout appends the author's name to the title. Overrides leave the visible heading, list entries and RSS summary unchanged. Keep image files beside the entry and use a relative path. Supply descriptive alt text for informative images.
+The browser title includes the author's name. Article titles on LinkedIn and X omit that suffix. Overrides leave the visible heading, list entries and RSS summary unchanged.
+
+Use a relative path for an image beside the entry. For a stable public URL, place the file in `public/images/og/` and set `seo.image` to a path such as `/images/og/phylogenetic-refinement-v1.jpg`. The build reads the image dimensions and format. Supply descriptive `seo.imageAlt` text and use a new filename when replacing cached artwork. Files in `public/` are published even when the article is a draft.
 
 The preview uses `seo.image` first, then the article's `cover` or project's `preview` when no override is set. Use PNG, JPEG or WebP. Missing or unsupported preview formats fall back to `public/images/social.png`. A path to a nonexistent local file fails validation at build time.
 

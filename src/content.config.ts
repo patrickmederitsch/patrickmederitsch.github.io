@@ -26,7 +26,10 @@ function seoFields(image: ImageFunction) {
 	return z.object({
 		title: z.string().trim().min(1).optional(),
 		description: z.string().trim().min(1).optional(),
-		image: image().optional(),
+		image: z.union([
+			z.string().regex(/^\/images\/(?:[\w-]+\/)*[\w.-]+\.(?:jpe?g|png|webp)$/i),
+			image(),
+		]).optional(),
 		imageAlt: z.string().trim().min(1).optional(),
 	}).optional();
 }

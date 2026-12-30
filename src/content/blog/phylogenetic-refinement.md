@@ -4,6 +4,9 @@ description: Why can a machine explain how to load a dishwasher yet struggle to 
 date: 2026-12-30
 bylineNote: Adapted from a research proposal I wrote in October 2024
 tags: [Artificial intelligence, Neuroscience, Reinforcement learning]
+seo:
+  image: /images/og/phylogenetic-refinement-v1.jpg
+  imageAlt: Does Artificial Intelligence Need to Retrace Evolution? A worm, fish, mouse, chimpanzee, human profile and artificial neural network.
 draft: false
 ---
 
